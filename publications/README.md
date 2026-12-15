@@ -23,3 +23,9 @@
 [中文报告](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/reports/report-zh.pdf) · [日本語レポート](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/reports/report-ja.pdf) · [署名与授权](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/CREDITS.md) · [SHA-256](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/manifest.sha256)
 
 [资料使用权限](../RIGHTS.md)
+
+## AI Engineering Toolkit · 有限公开版
+
+[中文指南](../projects/AI-Engineering-Toolkit/README.md) · [English](../projects/AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](../projects/AI-Engineering-Toolkit/skills/skill-index.json)
+
+六个本地模块、九份工程与交付模板及七项 Skill 草案。Skill 未经验收，禁止生产使用。完整工具包未获最终验收。代码和 Skill 采用 MIT，工程说明与模板采用 CC BY 4.0。

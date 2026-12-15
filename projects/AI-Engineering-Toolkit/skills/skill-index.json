@@ -1,0 +1,145 @@
+{
+  "library": {
+    "M01": "preflight",
+    "M02": "call_guard",
+    "M03": "budget",
+    "M04": "lifecycle",
+    "M05": "environment",
+    "M06": "audit"
+  },
+  "skills": [
+    {
+      "name": "external-tool-discovery",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "external-tool-discovery/SKILL.md",
+      "direct_modules": [
+        "M05",
+        "M02"
+      ],
+      "closure": [
+        "M02",
+        "M05"
+      ],
+      "example": "test_external_tool_discovery",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": []
+    },
+    {
+      "name": "local-app-lifecycle",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "local-app-lifecycle/SKILL.md",
+      "direct_modules": [
+        "M05",
+        "M03"
+      ],
+      "closure": [
+        "M03",
+        "M05"
+      ],
+      "example": "test_local_app_lifecycle",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": []
+    },
+    {
+      "name": "multi-agent-development",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "multi-agent-development/SKILL.md",
+      "direct_modules": [
+        "M03",
+        "M02"
+      ],
+      "closure": [
+        "M02",
+        "M03",
+        "M05"
+      ],
+      "example": "test_multi_agent_development",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": [
+        "multi-agent-assignment-template.md",
+        "subagent-delivery-template.md"
+      ]
+    },
+    {
+      "name": "project-handoff",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "project-handoff/SKILL.md",
+      "direct_modules": [
+        "M01",
+        "M04"
+      ],
+      "closure": [
+        "M01",
+        "M04",
+        "M05"
+      ],
+      "example": "test_project_handoff",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": [
+        "checkpoint-template.md",
+        "handoff-note-template.md",
+        "phase-report-template.md"
+      ]
+    },
+    {
+      "name": "release-readiness",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "release-readiness/SKILL.md",
+      "direct_modules": [
+        "M06"
+      ],
+      "closure": [
+        "M06"
+      ],
+      "example": "test_release_readiness",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": [
+        "release-checklist-template.md"
+      ]
+    },
+    {
+      "name": "safe-data-management",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "safe-data-management/SKILL.md",
+      "direct_modules": [
+        "M06"
+      ],
+      "closure": [
+        "M06"
+      ],
+      "example": "test_safe_data_management",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": []
+    },
+    {
+      "name": "software-acceptance",
+      "version": "0.2.1",
+      "status": "draft",
+      "path": "software-acceptance/SKILL.md",
+      "direct_modules": [
+        "M06"
+      ],
+      "closure": [
+        "M06"
+      ],
+      "example": "test_software_acceptance",
+      "agent_execution": "NOT_TESTED",
+      "release": "CONDITIONAL_READY",
+      "templates": [
+        "acceptance-report-template.md"
+      ]
+    }
+  ]
+}

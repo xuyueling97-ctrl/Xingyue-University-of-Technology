@@ -21,3 +21,7 @@
 - [四鱼同考](experiments/Prompt-Comparison-001/RIGHTS.md) 按专项授权公开展示。独立研究仅提供索引，沿用原仓库署名及许可。
 
 上述项目许可仅覆盖各自目录中的适用内容，不扩展至学校视觉资产、其他文档或整个仓库。
+
+### AI Engineering Toolkit 有限公开版
+
+[MIT](projects/AI-Engineering-Toolkit/LICENSE) 覆盖 projects/AI-Engineering-Toolkit 下的 skills、modules 和 verification。其他原创文档、案例要点和模板（包括模板目录下的 Skill 骨架）适用 [CC BY 4.0](projects/AI-Engineering-Toolkit/LICENSE-CC-BY-4.0)。署名许月绫（xuyueling97-ctrl），保留来源、许可和修改说明。引用的外部资料不重新授权，许可不扩展到仓库其他部分。

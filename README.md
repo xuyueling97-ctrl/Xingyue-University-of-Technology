@@ -53,3 +53,9 @@
 - [公开素材索引](assets/README.md)
 
 通过仓库 [Issues](https://github.com/xuyueling97-ctrl/Xingyue-University-of-Technology/issues) 联系项目负责人，可提交更正建议或申请使用授权。
+
+## AI Engineering Toolkit · 有限公开版
+
+[中文指南](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](projects/AI-Engineering-Toolkit/skills/skill-index.json)
+
+六个本地模块、九份工程与交付模板及七项 Skill 草案。Skill 未经验收，禁止生产使用。完整工具包未获最终验收。代码和 Skill 采用 MIT，工程说明与模板采用 CC BY 4.0。
