@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "template_id": "TB-03",
+  "template_version": "1.0",
+  "title": "软件开发",
+  "description": "用于具有明确接口和交付物的软件变更。",
+  "category": "development",
+  "task_level": [
+    "T2",
+    "T3"
+  ],
+  "required_variables": [
+    {
+      "name": "task_id",
+      "description": "任务编号",
+      "type": "string"
+    },
+    {
+      "name": "objective",
+      "description": "目标及完成判据",
+      "type": "string"
+    },
+    {
+      "name": "baseline",
+      "description": "基线、工作根与版本",
+      "type": "string"
+    },
+    {
+      "name": "inputs",
+      "description": "输入、来源和可达性",
+      "type": "list"
+    },
+    {
+      "name": "outputs",
+      "description": "交付物及位置",
+      "type": "list"
+    },
+    {
+      "name": "permissions",
+      "description": "授权主体、允许与禁止",
+      "type": "object"
+    },
+    {
+      "name": "constraints",
+      "description": "带作用域的结构化约束",
+      "type": "list"
+    },
+    {
+      "name": "dependencies",
+      "description": "任务依赖与前置条件",
+      "type": "list"
+    },
+    {
+      "name": "budget",
+      "description": "预算、时长、资源与收尾",
+      "type": "object"
+    },
+    {
+      "name": "acceptance",
+      "description": "验收入口、预期与证据",
+      "type": "list"
+    },
+    {
+      "name": "recovery",
+      "description": "检查点、暂停及恢复",
+      "type": "list"
+    },
+    {
+      "name": "integration_contract",
+      "description": "接口与集成计划",
+      "type": "string"
+    }
+  ],
+  "optional_variables": [
+    {
+      "name": "notes",
+      "description": "补充说明及待决定事项",
+      "type": "string"
+    }
+  ],
+  "risk_level": "medium",
+  "acceptance_requirements": [
+    "保存模块、集成和真实入口的各项验证证据。"
+  ],
+  "body_path": "03-development.md"
+}

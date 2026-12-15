@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "tasks": [
+    {
+      "task_id": "T3-A",
+      "objective": "用隔离数据验证输入检查。",
+      "baseline": "虚构任务，工作根为工具包项目根，样本取自模板库 V1.0。",
+      "inputs": [
+        {
+          "path": "Taskbook-Templates/README.md",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "sandbox/a/result.json"
+      ],
+      "permissions": {
+        "owner": "演练主代理",
+        "allow": [
+          "读取指定本地输入",
+          "在隔离副本记录交付物"
+        ],
+        "deny": [
+          "修改正式数据",
+          "提交或发布"
+        ]
+      },
+      "constraints": [
+        {
+          "scope": "cloud.agent",
+          "key": "parallel",
+          "operator": "<=",
+          "value": 2
+        },
+        {
+          "scope": "local.model",
+          "key": "loaded",
+          "operator": "<=",
+          "value": 1
+        }
+      ],
+      "dependencies": [],
+      "budget": {
+        "tokens": "UNKNOWN",
+        "cost_usd": "UNKNOWN",
+        "duration_minutes": 15,
+        "closing_minutes": 3
+      },
+      "acceptance": [
+        "校验有效输入和缺失输入的状态，记录命令及退出码。"
+      ],
+      "recovery": [
+        "落盘已核对输入、状态和待测项。",
+        "新会话回读检查点及输出后恢复待测项。"
+      ],
+      "assignments": "模拟代理 A 只写 sandbox/a。用时 5 分钟，交状态及日志。"
+    },
+    {
+      "task_id": "T3-B",
+      "objective": "用合成事件验证审计汇总。",
+      "baseline": "虚构任务，工作根为工具包项目根，样本取自模板库 V1.0。",
+      "inputs": [
+        {
+          "path": "Taskbook-Templates/README.md",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "sandbox/b/result.json"
+      ],
+      "permissions": {
+        "owner": "演练主代理",
+        "allow": [
+          "读取指定本地输入",
+          "在隔离副本记录交付物"
+        ],
+        "deny": [
+          "修改正式数据",
+          "提交或发布"
+        ]
+      },
+      "constraints": [
+        {
+          "scope": "local.sandbox",
+          "key": "production_writes",
+          "operator": "==",
+          "value": false
+        }
+      ],
+      "dependencies": [],
+      "budget": {
+        "tokens": "UNKNOWN",
+        "cost_usd": "UNKNOWN",
+        "duration_minutes": 15,
+        "closing_minutes": 3
+      },
+      "acceptance": [
+        "核对两个合成事件的状态和计数，保存输入来源。"
+      ],
+      "recovery": [
+        "落盘已核对输入、状态和待测项。",
+        "新会话回读检查点及输出后恢复待测项。"
+      ],
+      "assignments": "模拟代理 B 只写 sandbox/b。用时 5 分钟，交状态及样本。"
+    },
+    {
+      "task_id": "T3-I",
+      "objective": "复核模拟产物和阶段状态。",
+      "baseline": "虚构任务，工作根为工具包项目根，样本取自模板库 V1.0。",
+      "inputs": [
+        {
+          "path": "Taskbook-Templates/README.md",
+          "required": true
+        }
+      ],
+      "outputs": [
+        "sandbox/integration.md"
+      ],
+      "permissions": {
+        "owner": "演练主代理",
+        "allow": [
+          "读取指定本地输入",
+          "在隔离副本记录交付物"
+        ],
+        "deny": [
+          "修改正式数据",
+          "提交或发布"
+        ]
+      },
+      "constraints": [
+        {
+          "scope": "local.sandbox",
+          "key": "production_writes",
+          "operator": "==",
+          "value": false
+        }
+      ],
+      "dependencies": [
+        "T3-A",
+        "T3-B"
+      ],
+      "budget": {
+        "tokens": "UNKNOWN",
+        "cost_usd": "UNKNOWN",
+        "duration_minutes": 15,
+        "closing_minutes": 3
+      },
+      "acceptance": [
+        "回读 A 和 B 的输出，再本地运行整合测试。"
+      ],
+      "recovery": [
+        "落盘已核对输入、状态和待测项。",
+        "新会话回读检查点及输出后恢复待测项。"
+      ],
+      "assignments": "主代理独占 sandbox/integration.md。若一支失败，记录集成受阻并保留另一支独立验证。"
+    }
+  ]
+}

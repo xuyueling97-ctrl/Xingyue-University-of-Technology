@@ -13,3 +13,11 @@
 | 企划任命书 | [官方展示文件使用说明](publications/appointments/RIGHTS.md) |
 
 可通过本仓库的 Issues 联系项目负责人，提交更正建议或提出授权申请。
+
+## 工程、研究与实验
+
+- [Engineering Task Templates](projects/Engineering-Task-Templates/LICENSE) 原创内容采用 CC BY 4.0。复用时保留署名和许可链接，注明修改。
+- [AI Prompt Manager](projects/AI-Prompt-Manager/LICENSE) 原创代码及文档采用 MIT。第三方依赖按[各自条款](projects/AI-Prompt-Manager/THIRD_PARTY.md)使用。
+- [四鱼同考](experiments/Prompt-Comparison-001/RIGHTS.md) 按专项授权公开展示。独立研究仅提供索引，沿用原仓库署名及许可。
+
+上述项目许可仅覆盖各自目录中的适用内容，不扩展至学校视觉资产、其他文档或整个仓库。

@@ -1,0 +1,15 @@
+
+.env*
+*.log
+*.sqlite*
+*.db*
+__pycache__/
+*.pyc
+node_modules/
+dist/
+/data/
+/reports/
+/backups/
+/logs/
+.browser/
+.venv/

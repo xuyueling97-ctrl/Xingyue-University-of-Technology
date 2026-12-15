@@ -1,0 +1,34 @@
+# 运行时数据（本地数据库、备份、日志、PID、启动日志）
+data/
+logs/
+
+# 本项目专属 Edge 应用窗口的浏览器配置目录（含缓存，体积大，不入库）
+.browser/
+
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 测试临时产物
+tests/.tmp/
+tests/ui-shots/
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+.env*
+*.log
+*.sqlite*
+*.db*
+__pycache__/
+*.pyc
+node_modules/
+dist/
+/data/
+/reports/
+/backups/
+/logs/
+.browser/
+.venv/
