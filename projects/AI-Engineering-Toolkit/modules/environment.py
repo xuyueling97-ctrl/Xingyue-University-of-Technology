@@ -715,15 +715,20 @@ def runtime_survey(*, python_min=(3, 10), probe_tools=(), write_probe_dir=None):
 
 def exact_path(root, relative):
     """Only canonical relative components under an existing, unaliased host root."""
+    import ntpath
     import pathlib
     import stat
+    # Use Windows semantics on every host; retain Python 3.10–3.12 compatibility.
+    reserved = getattr(ntpath, "isreserved", None)
+    if reserved is None:
+        reserved = lambda part: pathlib.PureWindowsPath(part).is_reserved()
     base = pathlib.Path(root)
     if not base.is_absolute() or not base.is_dir() or base.resolve() != base:
         raise ValueError("unsafe_root")
     if not isinstance(relative, str) or any(c in relative for c in ":\\\x00"):
         raise ValueError("path_alias")
     for part in relative.split("/"):
-        if (not part or part[-1] in " ." or pathlib.PureWindowsPath(part).is_reserved()
+        if (not part or part[-1] in " ." or reserved(part)
                 or any(ord(c) < 32 or c in '<>"|?*' for c in part)):
             raise ValueError("path_alias")
     path = base / relative
