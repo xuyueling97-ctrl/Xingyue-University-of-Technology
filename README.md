@@ -46,7 +46,7 @@
 
 [查看科研课题总纲（科研体系 V0.4）](research/科研课题总纲.md) · [十六项研究大纲](research/outlines/RT-001.md)
 
-现行版本为科研体系 **V0.4（FIX-01 补正版）**，2026-12-21 生效（EFFECTIVE，独立验收 CONDITIONAL PASS，CLOSED_WITH_LIMITATIONS）。十六项课题保持原有身份；**大纲为研究规划，不代表研究已完成**：行政立项 4/16（RT-003、RT-011、RT-014、RT-015），实际研究启动 0/16，研究执行 **NOT_AUTHORIZED**。历史 O、U、N 系列义务与证据限制全部保留（外部文献全文核验为 0）。大纲公开阅读许可见 [research/outlines/RIGHTS.md](research/outlines/RIGHTS.md)。
+现行版本为科研体系 **V0.4（FIX-01 补正版）**，2026-12-21 生效（EFFECTIVE，独立验收 CONDITIONAL PASS，CLOSED_WITH_LIMITATIONS）。十六项课题保持原有身份；**大纲为研究规划，不代表研究已完成**：行政立项 4/16（RT-003、RT-011、RT-014、RT-015），实际研究启动 0/16，研究执行 **NOT_AUTHORIZED**。历史 O、U、N 系列义务与证据限制全部保留（外部文献全文核验为 0）。大纲 CC BY-NC 4.0 许可见 [research/outlines/RIGHTS.md](research/outlines/RIGHTS.md)。
 
 ## 工程与实验 · Projects and experiments
 
