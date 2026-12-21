@@ -13,3 +13,7 @@ Taskbook Standard V2.0 and eight template classes V2.0 are maintained in one pub
 - New/updated V0.41 files: executable code and Skills under **PolyForm Noncommercial 1.0.0** ([LICENSE](LICENSE)); documentation/templates under **CC BY-NC 4.0** ([LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md)). Free for personal noncommercial use; commercial use requires separate authorization. This is source-available, not an OSI-approved open-source license.
 - Previously published V0.2.3 snapshot: its MIT and CC BY 4.0 grants remain valid and are not revoked ([LICENSE-MIT-historical](LICENSE-MIT-historical), [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0)).
 - Third-party referenced materials are not relicensed. School brand and visual assets follow [assets/RIGHTS.md](../../assets/RIGHTS.md).
+
+### External cross-platform reproduction (reported)
+
+An independent Qwen AI investigation dated 2026-12-22 reports Linux / Python 3.13.14: L0 13/13 passed; L1 126 passed, 4 skipped (130 total, no failures reported); L2 22/22 passed. Skip counts may vary by platform. This is external report evidence, not official CI or independently inspected raw logs; it does not establish production readiness.
