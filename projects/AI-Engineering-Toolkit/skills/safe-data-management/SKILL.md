@@ -2,10 +2,12 @@
 name: safe-data-management
 description: 数据安全、备份恢复与测试隔离：测试目标按白名单与真实路径核对阻断、活跃库用原生一致性备份、恢复演练在独立临时目录、区分业务写入与测试污染，备份与日志凭据脱敏。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 数据安全、备份恢复及测试隔离（safe-data-management）
 
@@ -270,7 +272,7 @@ status: draft
 | 职责与边界 | 规范测试数据隔离、一致性备份、独立目录恢复演练、污染归因与敏感信息保护；不承担生产数据库日常运维、灾备架构设计，不自动安装数据库客户端。写入真实数据的授权与操作责任不因流程文本转移（P3、P5、P11、P15）。 |
 | 输入与输出 | 输入：正式数据位置与配置回落链、测试白名单、备份目标与空间、恢复／回滚授权人、要保护的敏感字段。输出：生效目标守卫结果、测试前后基线与差异归因、备份文件及 SHA-256、独立目录恢复演练的数据库层与业务层核验、脱敏回读结果、失败报告。 |
 | 任务书与授权 | 正式库恢复／回滚、覆盖或清理备份、写正式数据须明确授权人与范围；测试隔离优先，备份不能替代隔离；清理演练副本须先列清单并确认。不得用真实凭据测试脱敏，不得把历史授权或「已备份」当作本次写入许可（P3、P15）。 |
-| 状态分层 | 执行状态按任务实际记录；「备份可用」仅指本次恢复演练双层核验通过的结果，不等于独立验收或发布就绪。本 Skill 不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭；AET `M04` 状态只用于工具内记录；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| 状态分层 | 执行状态按任务实际记录；「备份可用」仅指本次恢复演练双层核验通过的结果，不等于独立验收或发布就绪。本 Skill 不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭；AET `M04` 状态只用于工具内记录；本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED。 |
 | AET 现行能力与限制 | 可用 `MOD-M06`：`build_manifest`／`verify_manifest(..., detect_extra=True)`／`compare_manifests`、`register_evidence`／`verify_evidence`、`redact`、`compare_samples`；`MOD-M05` 的 `check_path`；`MOD-M07` 只读授权核验。M06 只做本地摘要、清单与模式脱敏，不创建数据库备份、不做系统快照、不设置数据库权限，不保证识别所有自定义机密格式，也不防有写权限者整体重写。 |
 | 时间、资源与停止 | 备份／恢复须在任务预算与绝对截止内；发现空间不足、数据库锁定、备份不一致、恢复核验失败、疑似污染或归因不清、授权过期即停止，保留原始文件与日志。实际耗时、容量、资源消耗无法确认记 `UNKNOWN`，不以估算冒充（P10、P16）。 |
 | 证据、历史与缺陷 | 测试前记录哈希、mtime、行数、WAL 等基线，测试后先归因再处置；差异不一律判污染，也不把疑似污染当业务写入。恢复演练只在新建临时目录、目标存在即中止；哈希一致只证明核验时点字节一致。历史备份与原件不覆盖；N1／N2 登记延期，污染扩散、恢复失败、备份破坏为 B1／B2（P3、P7、P16、P17）。 |
@@ -288,3 +290,4 @@ status: draft
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

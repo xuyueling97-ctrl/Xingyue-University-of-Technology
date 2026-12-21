@@ -63,9 +63,9 @@
 
 [中文指南](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](projects/AI-Engineering-Toolkit/skills/skill-index.json) · [能力索引](projects/AI-Engineering-Toolkit/registry/capabilities.md)
 
-含 7 个标准库 Python 模块（M01—M07）、七项工程 Skills（集合 V0.4，内部 0.4.0，`status: draft`）、九份工程与交付模板、能力索引及公开验证脚本。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
+含 7 个标准库 Python 模块（M01—M07）、七项工程 Skills（集合 V0.4，内部 0.4.0，`status: released`，试用授权 `AUTHORIZED_FOR_TRIAL`，2026-12-22 起正式开放试用）、九份工程与交付模板、能力索引及公开验证脚本。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
 
-**重要限制（请勿写成已验证）**：AET V0.41 独立验收 **CONDITIONAL PASS**，专项 CLOSED_WITH_LIMITATIONS，限校内按已验证能力使用。FT14 **BLOCKED**；AT19 限定通过；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**。Skills 真实客户端加载及运行 **UNVERIFIED**，生产运行 **NOT_AUTHORIZED**；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用。
+**重要限制（请勿写成已验证）**：AET V0.41 独立验收 **CONDITIONAL PASS**，专项 CLOSED_WITH_LIMITATIONS，限校内按已验证能力使用。FT14 **BLOCKED**；AT19 限定通过；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**。Skills 已开放受控试用（文档 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL），但真实客户端加载及运行 **UNVERIFIED**，生产使用 **NOT_AUTHORIZED**；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用。
 
 ## 独立研究 · Independent research
 

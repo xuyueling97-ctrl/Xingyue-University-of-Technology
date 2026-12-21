@@ -134,7 +134,7 @@ def render_markdown(entries):
         f"schema_version：{entries.get('schema_version', 'UNKNOWN')} ｜ 条目数：{len(items)} ｜ "
         f"索引语义版本：{entries.get('index_version', 'UNKNOWN')}", "",
         "状态说明：`verified:l0+l1+l2` 有静态、单元与真实子进程证据；"
-        "`verified:l1+l2` 有单元与真实子进程证据；`draft:*` 为候选，未获验收或未真实加载；"
+        "`verified:l1+l2` 有单元与真实子进程证据；`released:AUTHORIZED_FOR_TRIAL` 为文档 RELEASED、获准受控试用，运行验证与生产授权以条目字段为准；`draft:*` 为候选，未获验收或未真实加载；"
         "`candidate:*` 为规范候选稿，未正式生效。任何 `verified` 只覆盖已列出的测试，"
         "不替代独立验收（原则 P1、P7）。", "",
         "## 总表", "",

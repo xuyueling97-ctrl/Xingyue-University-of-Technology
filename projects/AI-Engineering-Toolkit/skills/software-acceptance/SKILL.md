@@ -2,10 +2,12 @@
 name: software-acceptance
 description: 对软件交付物执行四层验收（自动化测试、真实入口测试、人工验收、正式发布）并明确与 L0–L3 等级体系的衔接：必测项跳过不得宣称该层通过，判定分通过/失败/未验证/不适用/阻塞/有条件通过六态。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 软件质量与真实环境验收（software-acceptance）
 
@@ -263,7 +265,7 @@ V0.2.1 整改补充五条硬约束：①本工具包自身用 L0–L3 等级（�
 | 职责与边界 | 负责 L-A～L-C（及 L-D 衔接）的验收范围、必测项、证据判定与六态结论；不执行版本冻结与发布检查（交 `release-readiness`），不代替非施工方的独立验收，不覆盖性能压测、渗透测试等专业专项；进入发布检查或有条件通过不等于发布授权（P1、P2、P7、P15）。 |
 | 输入与输出 | 输入：交付物及版本、声明范围与用户实际入口清单、必测项与可选／不适用理由、各层原始证据、平台与测试工具、隔离与回读结果。输出：分层状态与六态计数、覆盖范围声明、失败／跳过／未执行清单、缺陷与未验证项、证据位置与建议。 |
 | 任务书与授权 | 验收活动须在任务书授权范围与预算内；不得为验证启动生产实例、写正式库、调用真实付费供应商或触碰未授权路径，确需时另行申请。V2.0 任务书须填写验收判据与停止条件；施工方自检仅提交候选，独立验收由非施工方按适用规则实施（P15）。 |
-| 状态分层 | 单项六态：`PASS／FAIL／UNVERIFIED／NA／BLOCKED／CONDITIONAL`；层级结论按本 Skill 规则，公共结论使用 `PENDING／PASS／CONDITIONAL PASS／FAIL／BLOCKED／UNVERIFIED`。执行完成、验收通过、行政裁决、成果 `EFFECTIVE` 与关闭分别登记；本 Skill 的判定不自动使候选生效，M04 `ACCEPTED` 亦须独立验收证据；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| 状态分层 | 单项六态：`PASS／FAIL／UNVERIFIED／NA／BLOCKED／CONDITIONAL`；层级结论按本 Skill 规则，公共结论使用 `PENDING／PASS／CONDITIONAL PASS／FAIL／BLOCKED／UNVERIFIED`。执行完成、验收通过、行政裁决、成果 `EFFECTIVE` 与关闭分别登记；本 Skill 的判定不自动使候选生效，M04 `ACCEPTED` 亦须独立验收证据；本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED。 |
 | AET 现行能力与限制 | 可用 `VER-01` L0 静态检查、L1 `python -B -m unittest discover -s tests -p "test_*.py"`、`VER-02` L2 本机真实子进程入口；`MOD-M01` 分层输出（structure／compliance／authorization／environment／runtime_admission）不等于验收；`MOD-M06` 做证据摘要与样本比对；`MOD-M07` 缺锚为 `UNVERIFIED`。`candidate-run` 仅供隔离测试，FT14 保持 `BLOCKED`，L3 多客户端真实 Agent 未验证。 |
 | 时间、资源与停止 | 严格执行任务绝对截止与预算；时间不足时交付已核范围与未执行项，不以平均值或「大部分通过」补齐。发现测试污染正式数据、真实入口不可用、证据与结论不符、授权缺失或重大副作用不明时停止受影响验收并保留现场；实际消耗不可得记 `UNKNOWN`（P7、P10、P16）。 |
 | 证据、历史与缺陷 | 保存命令、平台、退出码、原始输出、截图／日志；真实、模拟、静态、历史复测分开标注，管道命令显式读退出码。未验证与跳过不计通过；旧验收结论不自动覆盖修订后成果，历史失败不因新版通过而消失。N1／N2 登记影响与延期条件；B0／B1／B2 阻断并如实写 `FAIL／BLOCKED`（P1、P6、P7、P16）。 |
@@ -281,3 +283,4 @@ V0.2.1 整改补充五条硬约束：①本工具包自身用 L0–L3 等级（�
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

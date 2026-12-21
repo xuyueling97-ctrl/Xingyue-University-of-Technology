@@ -41,7 +41,7 @@
 | validated | 已验证 | 自动化测试与真实环境验收均通过，证据已归档 |
 | production | 已验收生产可用 | 负责人基于 validated 证据做最终确认并留痕 |
 
-当前七项 Skill 均为 `draft`。晋升必须满足第 7 节的条件（P7）。
+原草案阶段七项 Skill 均为 `draft`；2026-12-22 经 J-AET-SKILL-TRIAL-01，V0.4 七项转入 `released` / `AUTHORIZED_FOR_TRIAL`（正式开放试用），运行验证仍 UNVERIFIED、生产使用仍 NOT_AUTHORIZED，未达到 `validated` / `production`。晋升必须满足第 7 节的条件（P7）。
 
 `description` 的质量标准：让读者不看正文就能判断「该不该触发本 Skill」，包含对象、动作、场景三要素；禁止空泛的「辅助开发」「提升效率」。
 

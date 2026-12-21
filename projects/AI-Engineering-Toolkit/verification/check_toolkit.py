@@ -31,7 +31,7 @@ CANONICAL_DOCS = ("docs/engineering-principles.md", "docs/acceptance-spec.md",
 INHERITED_DOCS = ("docs/engineering-principles_V0.2.3_继承原文.md",
                   "docs/acceptance-spec_V0.2.3_继承原文.md",
                   "docs/README_V0.2.3_继承原文.md")
-SKILL_VERSION = "0.4.0"  # 文档有限生效的 Skill 集合 V0.4（运行仍 draft/UNVERIFIED）
+SKILL_VERSION = "0.4.0"  # Skill 集合 V0.4；2026-12-22 起文档 RELEASED / 试用 AUTHORIZED_FOR_TRIAL（运行仍 UNVERIFIED）
 BASELINE = "0.3.2"  # 历史基线与继承模板版本
 CANDIDATE = "0.4.1rc1"  # archived FT18 fixture
 RELEASE = "0.4.1"
@@ -153,9 +153,12 @@ def run_checks(root):
             skill_problems.append(f"{slug}:name")
         if meta.get("version") != SKILL_VERSION:
             skill_problems.append(f"{slug}:version={meta.get('version')}")
-        if meta.get("status") != "draft":
+        if meta.get("status") != "released":
             skill_problems.append(f"{slug}:status={meta.get('status')}")
-        for needle in ("状态：草案", "UNVERIFIED", "## V0.4 执行契约与工具索引（有限生效）", "## 变更记录",
+        if meta.get("trial_authorization") != "AUTHORIZED_FOR_TRIAL":
+            skill_problems.append(f"{slug}:trial_authorization={meta.get('trial_authorization')}")
+        for needle in ("状态：正式开放试用", "AUTHORIZED_FOR_TRIAL", "UNVERIFIED", "NOT_AUTHORIZED",
+                       "## V0.4 执行契约与工具索引（有限生效）", "## 变更记录",
                        "### L-A", "### L-B", "### L-C", "### L-D"):
             if needle not in text:
                 skill_problems.append(f"{slug}:missing:{needle}")

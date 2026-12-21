@@ -10,7 +10,7 @@
 | 生效日期 | 2026-12-21（北京时间） |
 | 前版 | V0.3.2 转历史基线。0.4.1rc1 为生效前冻结证据 |
 
-本版限校内按已验证能力使用。FT14 保持 BLOCKED，缺少独立可信尾锚。未验证宿主强制隔离、真实并发路径竞争安全、在途强制停止和生产恢复。AT19 限定通过。candidate-run 仅供隔离测试，禁止生产写入。七项 Skills（集合 V0.4，内部版本 0.4.0）文档于 2026-12-21 有限生效（独立验收 CONDITIONAL PASS，行政裁决 APPROVED）；真实客户端加载及运行仍 UNVERIFIED，生产运行能力不得宣称已验证，frontmatter 状态仍为 draft。原始失败、17 项承接义务、24 项历史审阅义务及 32 项本轮意见均保留。本裁决不授权发布、推送或 UAL 施工。
+本版限校内按已验证能力使用。FT14 保持 BLOCKED，缺少独立可信尾锚。未验证宿主强制隔离、真实并发路径竞争安全、在途强制停止和生产恢复。AT19 限定通过。candidate-run 仅供隔离测试，禁止生产写入。七项 Skills（集合 V0.4，内部版本 0.4.0）文档于 2026-12-21 有限生效（独立验收 CONDITIONAL PASS，行政裁决 APPROVED）；2026-12-22 起正式开放试用（文档状态 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL，允许在日常工程任务中按需加载和受控试用）；真实客户端加载及运行仍 UNVERIFIED，生产运行仍 NOT_AUTHORIZED，不得宣称已验证。原始失败、17 项承接义务、24 项历史审阅义务及 32 项本轮意见均保留。本裁决不授权发布、推送或 UAL 施工。
 
 原始交付、收口清单与冻结快照：校内过程档案（未随公开版发布；状态与限制以本页及 [STATE.md](STATE.md) 为准）。
 
@@ -20,7 +20,7 @@
 
 ## 公开版说明（2026-12-22 · XUT-AET-PUB-SUP-01）
 
-本目录为 AET V0.41（0.4.1）的公开镜像，本次补充公开完整单元测试集、L0/L2 验证脚本、任务书规范与模板、文档、示例及脱敏案例。公开适配仅涉及路径相对化/占位化、测试对缺失历史归档的显式跳过、过时测试断言的更正；未修改核心模块能力与版本结论。许可保持不变：可执行代码与 Skills 为 **PolyForm Noncommercial 1.0.0**，文档与模板为 **CC BY-NC 4.0**，历史 V0.2.3 的 MIT / CC BY 4.0 授权继续有效；详见 [LICENSE](LICENSE)、[LICENSE-MIT-historical](LICENSE-MIT-historical)、[LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md) 与仓库根 `RIGHTS.md`。本版为 source-available，不是 OSI 开源软件。
+本目录为 AET V0.41（0.4.1）的公开镜像，本次补充公开完整单元测试集、L0/L2 验证脚本、任务书规范与模板、文档、示例及脱敏案例。公开适配仅涉及路径相对化/占位化、测试对缺失历史归档的显式跳过、过时测试断言的更正；未修改核心模块能力与版本结论。2026-12-22 补充授权 J-AET-SKILL-TRIAL-01-SUP-01 将七项 Skills 同步为正式开放试用（RELEASED / AUTHORIZED_FOR_TRIAL；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED）。许可保持不变：可执行代码与 Skills 为 **PolyForm Noncommercial 1.0.0**，文档与模板为 **CC BY-NC 4.0**，历史 V0.2.3 的 MIT / CC BY 4.0 授权继续有效；详见 [LICENSE](LICENSE)、[LICENSE-MIT-historical](LICENSE-MIT-historical)、[LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md) 与仓库根 `RIGHTS.md`。本版为 source-available，不是 OSI 开源软件。
 
 ## 使用边界
 
@@ -38,7 +38,7 @@
 - **状态入口**：见 [STATE.md](STATE.md)；变更见 [CHANGELOG.md](CHANGELOG.md)
 - **运行环境**：Python 3.10+，仅标准库（本机实测 3.11.9）；不联网、不新增付费
 
-> 2026-12-21 校长批准限定生效，总体验收 CONDITIONAL PASS。见[行政裁决与保留限制](STATE.md)。七项 Skills 文档集合 V0.4 有限生效（内部 0.4.0，文档 EFFECTIVE；运行 UNVERIFIED，生产运行 NOT_AUTHORIZED；frontmatter 保持 draft）。
+> 2026-12-21 校长批准限定生效，总体验收 CONDITIONAL PASS。见[行政裁决与保留限制](STATE.md)。七项 Skills 文档集合 V0.4 有限生效（内部 0.4.0，文档 EFFECTIVE）；2026-12-22 起文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（正式开放试用，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED，生产运行 NOT_AUTHORIZED。
 
 ## 快速使用
 
@@ -74,7 +74,7 @@ python -B verification/l2_real_entry.py          # L2 真实子进程入口验�
 | 路径 | 内容 |
 |---|---|
 | `modules/` | 核心工具：M01 preflight、M02 call_guard（含 ScopePolicy）、M03 budget、M04 lifecycle、M05 environment、M06 audit、M07 authorization（只读核验）；CLI `python -B -m modules` |
-| `skills/` | 7 项工程 Skill（集合 V0.4，内部 0.4.0，文档有限生效 CONDITIONAL PASS；status 仍 draft，真实客户端加载及运行 UNVERIFIED，关联索引条目 SKILL-01..07） |
+| `skills/` | 7 项工程 Skill（集合 V0.4，内部 0.4.0；文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；真实客户端加载及运行 UNVERIFIED，生产使用 NOT_AUTHORIZED；关联索引条目 SKILL-01..07） |
 | `docs/` | `engineering-principles.md`（P1–P18）、`acceptance-spec.md`（L0–L3）、`skill-authoring-spec.md`（继承），以及 V0.2.3 继承原文 |
 | `Taskbook-Standard/` | 任务书编写规范和检查清单 V2.0，V1.1 与 V1.0 原文保留 |
 | `Taskbook-Templates/` | 八类任务书模板 V2.0（Markdown + 结构化 JSON 元数据）+ T1–T4 示例 |

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "index_version": "0.4.1",
-  "generated_for": "V0.41 EFFECTIVE J-CLOSE-01—06",
-  "status_note": "CONDITIONAL PASS。原测试标记仅限其实际覆盖，FT14 BLOCKED。",
+  "generated_for": "V0.41 EFFECTIVE J-CLOSE-01—06；Skills J-AET-SKILL-TRIAL-01（2026-12-22）",
+  "status_note": "CONDITIONAL PASS。原测试标记仅限其实际覆盖，FT14 BLOCKED。Skills 文档状态 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22）；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED。",
   "entries": [
     {
       "id": "MOD-M01",
@@ -191,9 +191,9 @@
       "outputs": "证据分级结论、缺失原因与后续指引。",
       "parameters": "见 SKILL.md 前置条件与执行流程。",
       "environment": "与 M05 environment 配合；写探测仅用临时文件。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；不得将草案当作已验收能力；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -203,7 +203,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "不安装大型依赖、不改系统配置、不擅自联网下载。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -221,9 +223,9 @@
       "outputs": "启动/停止结论、身份核对证据、异常原因。",
       "parameters": "见 SKILL.md。",
       "environment": "与 M04 lifecycle、M05 environment 配合。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；进程校验存在 TOCTOU 限制；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -233,7 +235,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "不终止未核对身份的进程；不修改系统服务配置。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -251,9 +255,9 @@
       "outputs": "分工记录、隔离与审计证据、降级说明。",
       "parameters": "见 SKILL.md。",
       "environment": "与 M02 call_guard、M03 budget、M06 audit 配合。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；提示词白名单不等于技术隔离；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -263,7 +267,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "禁止多个代理无协调修改同一文件；不擅自增加付费并发。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -281,9 +287,9 @@
       "outputs": "交接说明、恢复步骤、未决缺口清单。",
       "parameters": "见 SKILL.md。",
       "environment": "与 M04 lifecycle、M06 audit 配合。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；落盘不等于验收；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -293,7 +299,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "接手方不得凭文档越权操作；不改写历史冻结成果。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -311,9 +319,9 @@
       "outputs": "发布检查结论、证据包、遗留风险。",
       "parameters": "见 SKILL.md。",
       "environment": "与 M06 audit 的清单工具配合。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；不执行实际发布；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -323,7 +331,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "不擅自清理或发布 GitHub；不自动归档旧版。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -341,9 +351,9 @@
       "outputs": "隔离与备份方案、演练记录、脱敏报告。",
       "parameters": "见 SKILL.md。",
       "environment": "与 M05、M06 配合；不自动安装数据库工具。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -353,7 +363,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "不对真实生产数据执行破坏性测试。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -371,9 +383,9 @@
       "outputs": "分层判定结论与缺口清单。",
       "parameters": "见 SKILL.md。",
       "environment": "与 verification/ 下检查脚本配合。",
-      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "limitations": "文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
       "version": "0.4.0",
-      "status": "draft:structure-checked-not-loaded",
+      "status": "released:AUTHORIZED_FOR_TRIAL",
       "tests": [
         "verification/check_toolkit.py",
         "tests/test_checker_v03.py"
@@ -383,7 +395,9 @@
         "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
       ],
       "boundary": "不自行宣布正式验收通过；必测项跳过不得宣称该层通过。",
-      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "document_status": "RELEASED（Skill 文档集合 V0.4；2026-12-22 J-AET-SKILL-TRIAL-01 正式开放试用；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+      "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
       "independent_acceptance": "CONDITIONAL PASS",
       "administrative_decision": "APPROVED",
       "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
@@ -607,12 +621,15 @@
   "skill_collection": {
     "collection_version": "V0.4",
     "skill_version": "0.4.0",
-    "document_status": "EFFECTIVE",
+    "document_status": "RELEASED",
+    "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+    "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）",
+    "effectivity": "EFFECTIVE（文档集合 V0.4；2026-12-21 J-SKILL-RV-01—06）",
     "independent_acceptance": "CONDITIONAL PASS",
     "administrative_decision": "APPROVED",
     "effective_date": "2026-12-21",
     "runtime_verification": "UNVERIFIED",
     "production_use": "NOT_AUTHORIZED",
-    "note": "文档集合生效不等于自动化能力通过验收；status 字段仍表示运行加载状态 draft。"
+    "note": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；允许在日常工程任务中按需加载与受控试用；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED；历史待实现/待验证条目与限制全部保留。"
   }
 }

@@ -2,10 +2,12 @@
 name: external-tool-discovery
 description: 外部工具发现与环境诊断：以五档证据（发现线索→确认安装→确认身份→确认可运行→确认功能可用）判定工具存在性，渐进式受控扫描并记录目录/深度/超时/权限/停止条件，逐条标注来源环境（模拟/真实），缺失时给出具体原因与指引。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 外部工具发现与环境诊断（external-tool-discovery）
 
@@ -178,7 +180,7 @@ status: draft
 | 职责与边界 | 只做只读发现、环境事实采集与证据分级；不安装、不升级、不改 PATH／注册表／系统配置，不替代安全审计。结论只覆盖实际探测的目录、深度、时间与来源环境（P5、P6、P7、P15）。 |
 | 输入与输出 | 输入：待确认工具／依赖清单或未知线索、平台、授权目录与扫描边界（目录、深度、超时、停止条件）。输出：环境事实清单（名称、命令、原始输出或错误、证据档位、来源环境、扫描边界、结论与建议）及未确认项。缺边界时按正文默认值执行并在报告留痕。 |
 | 任务书与授权 | 适用任务按风险等级使用 T1–T4 任务书；V2.0 机器实例须 `schema_version=2.0`、`kind=instance`、单任务且 `simulation_only` 显式为布尔值；实际执行另需宿主核验独立授权、环境、预算与停止条件。发现只读；安装／升级／系统变更须单独明确授权，用户未拒绝不等于授权（P15）。 |
-| 状态分层 | 执行状态只记 `NOT_STARTED／IN_PROGRESS／COMPLETED／BLOCKED／STOPPED`；交付为 `SUBMITTED`；本 Skill 只产出环境事实供验收引用，不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭结论。本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED；AET `preflight` 通过不等于获授权。 |
+| 状态分层 | 执行状态只记 `NOT_STARTED／IN_PROGRESS／COMPLETED／BLOCKED／STOPPED`；交付为 `SUBMITTED`；本 Skill 只产出环境事实供验收引用，不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭结论。本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED；AET `preflight` 通过不等于获授权。 |
 | AET 现行能力与限制 | 可调用 `MOD-M05`：`runtime_survey`（CLI `python -B -m modules environment [--python-min X.Y] [--probe-tool NAME]`）、`check_path`、`decode_text`、`classify_error`；`MOD-M01` 仅静态预检；`MOD-M07` 仅只读核验授权且缺锚返回 `UNVERIFIED`；`MOD-M02` 仅在调用方实际使用 `CallGuard`／`assess_call` 时生效，不是 OS 沙箱。`runtime_survey` 只报告工具存在与临时目录写探针，不验证 GUI 功能；写探针限已有目录内临时文件。 |
 | 时间、资源与停止 | 默认单目录超时 30 秒、总超时 120 秒、深度 3，均可配置；到达超时、深度／文件数上限、授权撤回或用户要求停止即停，并披露 `depth_limited` 或超时。`MOD-M03` 时间报告仅建议性，不终止进程。资源消耗无法取得记 `UNKNOWN`，不编造数字（P10、P16）。 |
 | 证据、历史与缺陷 | 证据五档：线索→安装→身份→可运行→功能可用；仅第 5 档可写「可用」，`--version` 成功最多为第 4 档。原始输出与模拟／真实来源分开保存，不改写被扫描资产与历史记录；本轮未探测不等于未安装。非阻断缺陷按 N1／N2 登记缺陷、影响、规避与后续条件，不写成已修复；B0／B1／B2 停止受影响探测（P6、P7、P16、P17）。 |
@@ -195,3 +197,4 @@ status: draft
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

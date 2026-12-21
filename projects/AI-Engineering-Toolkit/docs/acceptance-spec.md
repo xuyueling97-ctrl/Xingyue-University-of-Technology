@@ -22,7 +22,7 @@
 
 ### L0（由 VER-01 自动检查）
 1. 必需目录与根文件存在：`modules/`、`skills/`、`docs/`、`templates/`、`Taskbook-Standard/`、`Taskbook-Templates/`、`registry/`、`verification/`、`tests/`、`examples/`、`case-studies/`、`README.md`、`STATE.md`、`CHANGELOG.md`、（校内档案位置从略）。
-2. 七项 Skill 存在且 frontmatter `name` 与目录一致、`version` 为 0.3.2、`status` 为 draft，含“状态：草案”横幅、`## V0.3 工具与能力索引关联`、`## 变更记录`。
+2. 七项 Skill 存在且 frontmatter `name` 与目录一致、`version` 为 0.4.0、`status` 为 released、`trial_authorization` 为 AUTHORIZED_FOR_TRIAL，含“状态：正式开放试用”横幅、`## V0.4 执行契约与工具索引（有限生效）`、`## 变更记录`；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED。
 3. `docs/engineering-principles.md`、`docs/acceptance-spec.md`、`docs/skill-authoring-spec.md` 存在；`docs/` 保留 V0.2.3 继承原文。
 4. `Taskbook-Standard` 存在 V2.0 及历史 V1.1 规范 md 与发布前检查清单；`Taskbook-Templates` 八类模板 JSON/MD 成对，`template_version` 一致为 2.0，占位符与元数据变量一致；`examples/t1..t4` 内嵌 JSON 与文件一致。
 5. `registry/capabilities.json` 条目字段齐全，`registry/capabilities.md` 与 JSON 同步。

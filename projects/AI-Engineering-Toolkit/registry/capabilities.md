@@ -4,7 +4,7 @@
 
 schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 
-状态说明：`verified:l0+l1+l2` 有静态、单元与真实子进程证据；`verified:l1+l2` 有单元与真实子进程证据；`draft:*` 为候选，未获验收或未真实加载；`candidate:*` 为规范候选稿，未正式生效。任何 `verified` 只覆盖已列出的测试，不替代独立验收（原则 P1、P7）。
+状态说明：`verified:l0+l1+l2` 有静态、单元与真实子进程证据；`verified:l1+l2` 有单元与真实子进程证据；`released:AUTHORIZED_FOR_TRIAL` 为文档 RELEASED、获准受控试用，运行验证与生产授权以条目字段为准；`draft:*` 为候选，未获验收或未真实加载；`candidate:*` 为规范候选稿，未正式生效。任何 `verified` 只覆盖已列出的测试，不替代独立验收（原则 P1、P7）。
 
 ## 总表
 
@@ -17,13 +17,13 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 | MOD-M05 | module | environment 路径、文本、错误分类与运行环境调查 | verified:l1+l2 | modules/environment.py | python -B -m modules environment [--python-min 3.10] [--probe-tool NAME] [--write-dir DIR] |
 | MOD-M06 | module | audit 证据记录、脱敏、哈希清单与哈希链 | verified:l1+l2 | modules/audit.py | python -B -m modules verify-evidence <evidence.json> |
 | MOD-M07 | module | authorization 授权记录只读核验 | verified:l1+l2 | modules/authorization.py | python -B -m modules authorization <record.json> [--anchor F] [--revocation F] [--now E] [--stage S] [--operation OP] [--target PATH] |
-| SKILL-01 | skill | external-tool-discovery 外部工具发现与环境诊断 | draft:structure-checked-not-loaded | skills/external-tool-discovery/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-02 | skill | local-app-lifecycle 本地应用生命周期 | draft:structure-checked-not-loaded | skills/local-app-lifecycle/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-03 | skill | multi-agent-development 多代理协作与算力预算 | draft:structure-checked-not-loaded | skills/multi-agent-development/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-04 | skill | project-handoff 上下文恢复与项目交接 | draft:structure-checked-not-loaded | skills/project-handoff/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-05 | skill | release-readiness 版本冻结、发布分级与安全发布检查 | draft:structure-checked-not-loaded | skills/release-readiness/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-06 | skill | safe-data-management 数据安全、备份恢复与测试隔离 | draft:structure-checked-not-loaded | skills/safe-data-management/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
-| SKILL-07 | skill | software-acceptance 软件质量与真实环境验收 | draft:structure-checked-not-loaded | skills/software-acceptance/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-01 | skill | external-tool-discovery 外部工具发现与环境诊断 | released:AUTHORIZED_FOR_TRIAL | skills/external-tool-discovery/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-02 | skill | local-app-lifecycle 本地应用生命周期 | released:AUTHORIZED_FOR_TRIAL | skills/local-app-lifecycle/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-03 | skill | multi-agent-development 多代理协作与算力预算 | released:AUTHORIZED_FOR_TRIAL | skills/multi-agent-development/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-04 | skill | project-handoff 上下文恢复与项目交接 | released:AUTHORIZED_FOR_TRIAL | skills/project-handoff/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-05 | skill | release-readiness 版本冻结、发布分级与安全发布检查 | released:AUTHORIZED_FOR_TRIAL | skills/release-readiness/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-06 | skill | safe-data-management 数据安全、备份恢复与测试隔离 | released:AUTHORIZED_FOR_TRIAL | skills/safe-data-management/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
+| SKILL-07 | skill | software-acceptance 软件质量与真实环境验收 | released:AUTHORIZED_FOR_TRIAL | skills/software-acceptance/SKILL.md | 读取 SKILL.md，满足触发条件后按流程执行 |
 | STD-01 | standard | 工程原则 V0.41 | effective:internal | docs/engineering-principles.md | 阅读；在任务书中引用编号 |
 | STD-02 | standard | 验收规范 V0.41 | effective:internal | docs/acceptance-spec.md | 阅读；与 verification 脚本对应 |
 | STD-03 | standard | Skill 编写规范（继承并适配 V0.3） | candidate:inherited | docs/skill-authoring-spec.md | 阅读 |
@@ -189,9 +189,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：证据分级结论、缺失原因与后续指引。
 - **parameters**：见 SKILL.md 前置条件与执行流程。
 - **environment**：与 M05 environment 配合；写探测仅用临时文件。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；不得将草案当作已验收能力；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：真实 AI 客户端加载测试未执行。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不安装大型依赖、不改系统配置、不擅自联网下载。
@@ -209,9 +209,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：启动/停止结论、身份核对证据、异常原因。
 - **parameters**：见 SKILL.md。
 - **environment**：与 M04 lifecycle、M05 environment 配合。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；进程校验存在 TOCTOU 限制；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未在真实桌面应用上执行端到端演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不终止未核对身份的进程；不修改系统服务配置。
@@ -229,9 +229,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：分工记录、隔离与审计证据、降级说明。
 - **parameters**：见 SKILL.md。
 - **environment**：与 M02 call_guard、M03 budget、M06 audit 配合。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；提示词白名单不等于技术隔离；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未开展真实多代理并行运行验收。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：禁止多个代理无协调修改同一文件；不擅自增加付费并发。
@@ -249,9 +249,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：交接说明、恢复步骤、未决缺口清单。
 - **parameters**：见 SKILL.md。
 - **environment**：与 M04 lifecycle、M06 audit 配合。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；落盘不等于验收；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未做跨会话真实恢复演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：接手方不得凭文档越权操作；不改写历史冻结成果。
@@ -269,9 +269,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：发布检查结论、证据包、遗留风险。
 - **parameters**：见 SKILL.md。
 - **environment**：与 M06 audit 的清单工具配合。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；不执行实际发布；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未开展真实发布流程演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不擅自清理或发布 GitHub；不自动归档旧版。
@@ -289,9 +289,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：隔离与备份方案、演练记录、脱敏报告。
 - **parameters**：见 SKILL.md。
 - **environment**：与 M05、M06 配合；不自动安装数据库工具。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未在真实数据库上演练备份恢复。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不对真实生产数据执行破坏性测试。
@@ -309,9 +309,9 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **outputs**：分层判定结论与缺口清单。
 - **parameters**：见 SKILL.md。
 - **environment**：与 verification/ 下检查脚本配合。
-- **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
+- **limitations**：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22）；运行验证仍 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。
 - **version**：0.4.0
-- **status**：draft:structure-checked-not-loaded
+- **status**：released:AUTHORIZED_FOR_TRIAL
 - **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未用于独立验收角色评审。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不自行宣布正式验收通过；必测项跳过不得宣称该层通过。

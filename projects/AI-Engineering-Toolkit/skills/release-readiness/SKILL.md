@@ -2,10 +2,12 @@
 name: release-readiness
 description: 版本冻结、发布分级与安全发布检查：无 Git 场景用哈希清单冻结基线，冻结期仅允许阻断性修复并重建基线，区分内部测试版/Beta/RC/正式版门槛，建立发布阻断与授权、撤回回滚准备及三态发布结论。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 版本冻结、发布检查及交付证据（release-readiness）
 
@@ -366,3 +368,4 @@ V0.2.1 整改补充六条硬约束：①无 Git 场景必须用哈希清单 / �
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

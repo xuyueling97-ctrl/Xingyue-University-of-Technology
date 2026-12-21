@@ -2,10 +2,12 @@
 name: multi-agent-development
 description: 多代理协作与算力预算：按节能（默认）、均衡、高吞吐调度，优先技术隔离写入边界并保留独立审计，供应商错误先分诊再降级，预算含安全收尾额度并区分额度类型与供应商容量。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 多代理协作与算力预算（multi-agent-development）
 
@@ -149,7 +151,7 @@ status: draft
 
 - **完整能力验收**：L-A / L-B / L-C 全部通过且证据归档，且不存在跳过必测项或未闭环的【待实现】【待验证】项（P7）；不得以有限生效替代完整能力验收结论。
 - **限定范围验收／有限生效**：仅对明确声明范围与证据覆盖的能力作有条件结论，必须列出保留的未验证事项、适用范围、条件和后续验证义务；有限生效不要求消除全部未验证事项，也不代表尚未验证能力已通过（P7、P16）。
-- 本 Skill frontmatter 的 `status: draft` 保留，不改为 `validated`；文档集合效力、独立验收与运行验证分别登记；未满足对应范围前不得用于生产。
+- 本 Skill frontmatter 为 `status: released`、`trial_authorization: AUTHORIZED_FOR_TRIAL`（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；未达到 `validated` / `production`，运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；文档集合效力、独立验收与运行验证分别登记。
 
 ## 常见故障
 
@@ -172,7 +174,7 @@ status: draft
 - 真实案例：../../case-studies/case-007-cross-session-handoff.md（多轮代理成果跨会话整合）
 - 真实案例：../../case-studies/case-012-provider-param-incompatibility.md（供应商参数互不兼容、父子继承与并发分诊证据）
 - 候选案例：../../case-studies/case-013-write-isolation-violation.md（写入隔离风险模型与恢复纪律；待补现场证据）
-- 专项审计：校内专项审计文档《多模型工具链兼容性专项审计_2026-11-30》（未随公开版发布） §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
+- 专项审计：`D:\AI-Workspace\Docs\多模型工具链兼容性专项审计_2026-11-30.md` §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
 
 ### 公共模块用法（V0.41 校核）
 
@@ -189,7 +191,7 @@ status: draft
 | 职责与边界 | 负责并行拆分、模式选择、读写边界、预算、分诊降级与合并；不执行底层文件／数据库操作，不提供 OS 沙箱，不替代独立验收或行政裁决；区分完整能力验收与限定范围验收，有限生效不要求消除全部未验证事项。默认节能，未经明确授权不得增加付费并发（P9、P10、P14、P15、P16）。 |
 | 输入与输出 | 输入：可独立验收的子任务、每项职责／读写权限／白名单／交付／预估规模、用户预算与并发上限、路由与模型证据、独立审计安排。输出：分工与边界记录、冲突检查、预算分账与对账、故障分诊／降级、越权处置、合并结果与未决缺口。 |
 | 任务书与授权 | T3／T4 或多代理任务按现行任务书填写 ownership、conflict_policy、evidence；子代理仅继承所分配权限子集，沿用父任务总预算与截止时间，不重置。无人值守预授权须写明动作、范围、次数／额度、停止与留痕；沉默不等于授权（P14、P15）。 |
-| 状态分层 | 各子任务执行状态分别记录；父任务交付 `SUBMITTED` 后仍须验收。子代理「完成」仅以磁盘与证据核对为准；本 Skill 不宣布验收 `PASS`、成果 `EFFECTIVE` 或关闭，AET `M04` 内部状态亦不替代公共生命周期状态；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| 状态分层 | 各子任务执行状态分别记录；父任务交付 `SUBMITTED` 后仍须验收。子代理「完成」仅以磁盘与证据核对为准；本 Skill 不宣布验收 `PASS`、成果 `EFFECTIVE` 或关闭，AET `M04` 内部状态亦不替代公共生命周期状态；本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED。 |
 | AET 现行能力与限制 | 可用 `MOD-M02` 的 `ScopePolicy`／`assess_call`（ALLOW／DENY／UNKNOWN）与 `CallGuard` 重试／冷却策略，`MOD-M03` 的 `Budget`（limits、agent_limits、reserve、duration、closing_seconds、slots、acquire／settle／reclaim、downgrade、time_status、should_stop）及 `MOD-M06` 的 `EventLog(chained=True)`／`verify_chain`。以上为进程内协作工具：不拦截绕过调用，不主动中断调用或杀进程，不证明跨实例／跨进程并发写安全，哈希链不是独立可信证据。 |
 | 时间、资源与停止 | 预算含安全收尾额度；到达预警线复核，到达停止线后除收尾外不发新调用，到达绝对截止时间后不再发起新操作。冲突、越权写入、授权撤回、路由／并发能力未知或预算不足即停止受影响分支并降级或串行；主／子代理分账，实际消耗不可得记 `UNKNOWN`（P10、P16）。 |
 | 证据、历史与缺陷 | 保存分工、边界、模型／路由声明与实际值、测试／调用证据及失败原文；禁止把模拟网关、其他项目案例或文档规格写成本机实测。不得修改历史冻结资产或代其他代理覆盖成果。N1／N2 登记延期；越权、隔离失效、核心证据不实为 B0／B1／B2，停止相关任务（P6、P7、P14、P17）。 |
@@ -207,3 +209,4 @@ status: draft
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

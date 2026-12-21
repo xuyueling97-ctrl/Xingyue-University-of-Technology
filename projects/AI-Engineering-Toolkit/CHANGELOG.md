@@ -1,5 +1,13 @@
 # 0.4.1 EFFECTIVE · V0.41 · 2026-12-21
 
+## Skills 正式开放试用状态同步公开版 · 2026-12-22 · J-AET-SKILL-TRIAL-01-SUP-01
+
+- 七项工程 Skills（集合 V0.4，内部 0.4.0）由草案阶段同步为正式开放试用：frontmatter `status: released`、`trial_authorization: AUTHORIZED_FOR_TRIAL`；文档状态 RELEASED。
+- 允许执行代理在日常工程任务中根据任务性质主动选择相关 Skill、按需加载和受控试用，并记录实际使用中发现的问题。
+- 运行验证保留实际状态 UNVERIFIED；生产使用保持 NOT_AUTHORIZED；不代表真实客户端加载验证通过、不代表全部功能已实现、不代表生产环境使用获得授权。
+- 全部【待实现】【待验证】、已知缺陷、独立验收 CONDITIONAL PASS、历史义务与能力限制保留；未修改核心模块功能、未变更许可体系。
+- 同步范围：七项 Skill 正文、`skills/README.md`、`skills/skill-index.json`、`registry/capabilities.json`/`capabilities.md`、`docs/acceptance-spec.md`、`docs/skill-authoring-spec.md`、`verification/check_toolkit.py`、README/README_EN/STATE/CHANGELOG 及仓库根 README；保留 XUT-AET-PUB-SUP-01 全部公开适配与修复。
+
 ## 公开补充发布 · 2026-12-22 · XUT-AET-PUB-SUP-01
 
 - 公开仓库补充：`tests/` 完整单元测试集、`verification/` L0/L2 脚本、`Taskbook-Standard/`、`Taskbook-Templates/` 全部模板与示例、`docs/` 缺项、`examples/`、脱敏 `case-studies/` 以及 Windows/Linux GitHub Actions 配置。

@@ -1,89 +1,98 @@
 {
   "collection_version": "V0.4",
   "internal_version": "0.4.0",
-  "document_status": "EFFECTIVE",
+  "document_status": "RELEASED",
   "independent_acceptance": "CONDITIONAL PASS",
-  "administrative_decision": "APPROVED (J-SKILL-RV-01—06)",
+  "administrative_decision": "APPROVED (J-SKILL-RV-01—06)；试用调整 J-AET-SKILL-TRIAL-01（2026-12-22）",
   "runtime_verification": "UNVERIFIED",
   "production_use": "NOT_AUTHORIZED",
-  "note": "status 字段仍为 draft（运行加载状态未验收）；文档集合生效不等于自动化能力或生产运行通过验收。历史 10 项审阅意见、29 项正向记录、80 处【待实现】、87 处【待验证】保留。",
+  "note": "七项 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED；文档状态调整不代表真实客户端加载验证通过或全部功能已实现。历史 10 项审阅意见、29 项正向记录、80 处【待实现】、87 处【待验证】保留。",
   "skills": [
     {
       "name": "external-tool-discovery",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "external-tool-discovery/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；不得将草案当作已验收能力；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "local-app-lifecycle",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "local-app-lifecycle/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；进程校验存在 TOCTOU 限制；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "multi-agent-development",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "multi-agent-development/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；提示词白名单不等于技术隔离；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "project-handoff",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "project-handoff/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；落盘不等于验收；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "release-readiness",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "release-readiness/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；不执行实际发布；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "safe-data-management",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "safe-data-management/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     },
     {
       "name": "software-acceptance",
       "version": "0.4.0",
-      "status": "draft",
+      "status": "released",
       "path": "software-acceptance/SKILL.md",
       "collection_version": "V0.4",
-      "document_status": "EFFECTIVE",
+      "document_status": "RELEASED",
       "runtime_loading": "UNVERIFIED",
       "production_use": "NOT_AUTHORIZED",
-      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
+      "limitation": "文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED：未做真实客户端加载验证；生产使用 NOT_AUTHORIZED；不得将试用文档当作已验收能力。",
+      "trial_authorization": "AUTHORIZED_FOR_TRIAL"
     }
-  ]
+  ],
+  "trial_authorization": "AUTHORIZED_FOR_TRIAL",
+  "trial_authorization_basis": "J-AET-SKILL-TRIAL-01（2026-12-22）"
 }

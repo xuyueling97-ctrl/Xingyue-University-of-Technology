@@ -2,10 +2,12 @@
 name: local-app-lifecycle
 description: 处理本地应用的启动、停止、单实例与进程管理：按用户实际入口验证启动并激活既有窗口而非重复拉起，停止前多特征校验进程身份，先优雅后强制，异常时给出原因与指引。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 应用启动、停止、单实例和进程管理（local-app-lifecycle）
 
@@ -205,7 +207,7 @@ V0.2.1 整改补充四条硬约束：①默认仅优雅停止，强制停止必�
 | 职责与边界 | 规范本地应用的启动、单实例、重复启动、进程身份核对与停止；不承担数据备份／恢复、服务安装卸载、驱动操作或远程／容器编排。停止动作是带副作用的操作，身份核对通过不等于获停止授权（P4、P15）。 |
 | 输入与输出 | 输入：应用名称／安装位置、用户实际入口清单、架构画像（逻辑实例／主窗口／底层进程）、进程身份快照、停止范围及逐项或预授权策略。输出：入口验证记录、身份核对与二次复核证据、停止方式与依据、停止后按架构口径的复查结果及异常报告。 |
 | 任务书与授权 | 适用任务按 T1–T4 写入目标对象、允许／禁止动作与停止条件；V2.0 机器实例按现行 Schema 与独立授权核验执行。默认仅优雅停止；强制停止须对本 PID 逐项授权或命中明确覆盖该 PID 的事先预授权策略；缺失时停下申请，旧授权不得复用（P15）。 |
-| 状态分层 | 执行记录为 `NOT_STARTED／IN_PROGRESS／PAUSED／BLOCKED／STOPPED／COMPLETED`；本 Skill 输出自检与过程证据，不代替独立验收，不决定行政裁决、成果 `EFFECTIVE` 或关闭。AET `M04` 的 `COMPLETED／FROZEN／ACCEPTED／EFFECTIVE` 是工具内部四轴，不得与本 Skill 自检互推；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| 状态分层 | 执行记录为 `NOT_STARTED／IN_PROGRESS／PAUSED／BLOCKED／STOPPED／COMPLETED`；本 Skill 输出自检与过程证据，不代替独立验收，不决定行政裁决、成果 `EFFECTIVE` 或关闭。AET `M04` 的 `COMPLETED／FROZEN／ACCEPTED／EFFECTIVE` 是工具内部四轴，不得与本 Skill 自检互推；本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED。 |
 | AET 现行能力与限制 | 可调用 `MOD-M05` 的只读 `query_process_identity`／`verify_process_identity`、`check_path`，以及 `MOD-M04` 的 `Lifecycle` 检查点与 `status_summary`。`MOD-M02` 的 `ScopePolicy`／`assess_call` 仅在调用方实际经 `CallGuard` 时生效；`MOD-M03` 仅管任务时间／额度，不做进程资源阈值判断。**V0.41 不提供终止进程或发送信号的 API**；系统命令由有权操作者执行，不因本 Skill 获得强制力。 |
 | 时间、资源与停止 | 优雅停止等待建议 10–30 秒，默认 `force_after_grace=False`；身份不符、PID 复用、二次复核不一致、授权缺失／撤回或超过任务绝对截止时间即停止，不升级为强杀。`MOD-M03` 只提示时间，不终止在途进程；实际等待与资源无法确认时记 `UNKNOWN`（P10、P16）。 |
 | 证据、历史与缺陷 | 停止前后保存 PID、路径、创建时间、命令行、归属等快照及退出码／复查结果；不得改写系统日志、他人物品或历史冻结记录。非阻断缺陷按 N1／N2 登记（如未做真实桌面演练、端到端证据缺口），不把「已登记」写成「已修复」；误杀风险、身份不明、未授权强制为 B0／B1／B2 阻断（P4、P7、P16）。 |
@@ -222,3 +224,4 @@ V0.2.1 整改补充四条硬约束：①默认仅优雅停止，强制停止必�
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。

@@ -2,10 +2,12 @@
 name: project-handoff
 description: 上下文恢复与项目交接：以五态区分落盘与完成，检查点与重要文件原子写入并登记哈希，交接登记任务 ID／运行中代理／白名单／授权／预算／截止时间，接手方先核对在跑任务再仅凭磁盘恢复，缺口与未验证结论如实列出。
 version: 0.4.0
-status: draft
+status: released
+trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
 
-状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
+状态：正式开放试用（RELEASED；Skill V0.4.0；集合 V0.4；试用授权 AUTHORIZED_FOR_TRIAL — J-AET-SKILL-TRIAL-01，2026-12-22；独立验收 CONDITIONAL PASS；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED）
+试用状态：文档状态 RELEASED；试用授权 AUTHORIZED_FOR_TRIAL（J-AET-SKILL-TRIAL-01，2026-12-22），允许在日常工程任务中按需加载和受控试用；运行验证 UNVERIFIED；生产使用 NOT_AUTHORIZED。
 
 # 上下文恢复与项目交接（project-handoff）
 
@@ -178,7 +180,7 @@ status: draft
 ### L-D 正式发布就绪
 
 - **完整能力验收要求**：L-A / L-B / L-C 全部通过且证据归档（未通过下层不得声明本层）（P1）；有限范围生效不得替代此完整能力验收要求，也不得表述为全部能力已验收。
-- 本 Skill frontmatter 的 `status: draft` 保留，不因文档集合生效改写为 `validated`；文档集合效力、独立验收与运行验证分别登记（P7、P8）。
+- 本 Skill frontmatter 为 `status: released`、`trial_authorization: AUTHORIZED_FOR_TRIAL`（J-AET-SKILL-TRIAL-01，2026-12-22），允许按需加载和受控试用；不因状态调整而被视为 `validated` 或生产授权；文档集合效力、独立验收与运行验证分别登记（P7、P8）。
 - 五态定义、节号接口（第 3 节固定路径索引 / 第 9 节跨平台）与两个模板逐字一致，checker 相应检查项为 OK。
 - 已知局限（目录 fsync 窗口、快照不可防篡改、无 Git 时的历史顺序不可证）在发布说明中如实披露（P11）。
 
@@ -222,7 +224,7 @@ status: draft
 | 职责与边界 | 规范交出方落盘／交接材料与接手方仅凭磁盘恢复；不替代版本控制、不签发授权、不宣布验收或生效，不处理人力资源交接；允许必要身份复核、回归验证及异常恢复，不以完全不重复工作为唯一成功标准；历史冻结成果只读（P4、P8、P15、P17）。 |
 | 输入与输出 | 输入：任务 ID／版本、有效授权快照、检查点与哈希、未决操作、运行中代理、预算与绝对截止、缺口。输出：12 节交接说明（含第 3 节固定路径索引）、检查点完整性结果、缺口清单、最小工作流验证记录、恢复确认。 |
 | 任务书与授权 | 交接须携带任务书授权范围、批准人、有效期、预算与截止时间；接手方仅继承既有有效授权，不因接管自动扩权，须重新核对当前有效期／撤回状态。发现授权过期或范围不足即停，申请新授权并保留原消耗（P15）。 |
-| 状态分层 | 成果五态为已落盘／执行中／待验收／验收通过／已合并，落盘不等于完成；公共验收／成果效力仍按 `PENDING／PASS／CONDITIONAL PASS／FAIL／BLOCKED／UNVERIFIED` 与 `NOT_EFFECTIVE／EFFECTIVE` 独立记录。AET `M04` 的 `COMPLETED／FROZEN／ACCEPTED／EFFECTIVE` 分列四轴；交接本身不产生裁决、生效或关闭；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| 状态分层 | 成果五态为已落盘／执行中／待验收／验收通过／已合并，落盘不等于完成；公共验收／成果效力仍按 `PENDING／PASS／CONDITIONAL PASS／FAIL／BLOCKED／UNVERIFIED` 与 `NOT_EFFECTIVE／EFFECTIVE` 独立记录。AET `M04` 的 `COMPLETED／FROZEN／ACCEPTED／EFFECTIVE` 分列四轴；交接本身不产生裁决、生效或关闭；本 Skill 文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22），运行验证仍 UNVERIFIED、生产使用 NOT_AUTHORIZED。 |
 | AET 现行能力与限制 | 可用 `MOD-M04` 的 `Lifecycle.create/load/checkpoint/handoff/status_summary`（CLI `python -B -m modules handoff <checkpoint.json> --task ID --version VER` 只读核对）、`MOD-M06` 的 `build_manifest`／`verify_manifest`／`compare_manifests`／`verify_chain`、`MOD-M01` 静态预检、`MOD-M07` 只读授权核验。检查点不防有写权限者整体重写，哈希链／清单不是独立可信证据；无跨主机自动同步或强制接管能力。 |
 | 时间、资源与停止 | 交接与恢复不得重置预算或绝对截止；检查点须记已耗／剩余预算（不可得记 `UNKNOWN`）。到达授权截止、剩余预算不足、授权失效、哈希不符或发现并发写入即停止相关操作并保留现场；过期检查点只存档不作恢复起点（P10、P16）。 |
 | 证据、历史与缺陷 | 关键文件原子写入并登记 SHA-256 与结束标记；哈希只证明核验时点字节一致，不证明期间无写入或历史顺序。缺口逐项记「缺失项＋影响＋建议」，不猜测填补；旧版与失败记录保留。N1／N2 登记后续处理；部分写入、授权冲突、历史原件受损风险为 B0／B1／B2（P7、P16、P17）。 |
@@ -240,3 +242,4 @@ status: draft
 - 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
+- 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。
