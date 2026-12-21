@@ -1,11 +1,11 @@
 ---
 name: external-tool-discovery
 description: 外部工具发现与环境诊断：以五档证据（发现线索→确认安装→确认身份→确认可运行→确认功能可用）判定工具存在性，渐进式受控扫描并记录目录/深度/超时/权限/停止条件，逐条标注来源环境（模拟/真实），缺失时给出具体原因与指引。
-version: 0.2.1
+version: 0.4.0
 status: draft
 ---
 
-状态：草案（Skill V0.2.1），未经验收，不得用于生产
+状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
 
 # 外部工具发现与环境诊断（external-tool-discovery）
 
@@ -18,7 +18,7 @@ status: draft
 ## 前置条件
 
 - 已明确任务所需的工具 / 依赖清单，或至少知道项目技术栈；不维护固定软件名称白名单（未知工具必须以证据进入候选，不得因不在清单内就不探测）。
-- 探测动作仅限只读命令；安装、升级类动作需用户确认后另行执行。
+- 发现阶段使用只读命令。先用 runtime_survey 查路径，再单独核验版本和最小调用。写探测仅限已有授权目录，未运行时标 UNVERIFIED。 安装或升级仅在相应授权已覆盖时执行。
 - 探测结果记录格式（表格或 JSON）已约定，便于跨任务比对。
 - 扫描边界（目录、深度、超时、权限、停止条件）已在任务中约定；未约定时按「执行流程」第 3 步的默认值执行，且默认值必须在报告中留痕。【待验证】
 
@@ -68,14 +68,14 @@ status: draft
    - macOS（规范描述，未在本机验证）：`which` / `command -v`；`/Applications` 与 `~/Applications` 的 `.app`；`mdfind` 仅作线索；Homebrew shim 需解析真实目标。
    - 未知项处理：发现但未识别的工具进入「人工确认候选」，不混入主清单；无证据的项不写（参考 case-014 的正面范式）。
 
-3. **扫描硬边界（可配置且有默认值）**。默认值：目录 = PATH 各目录 + 标准安装位置（Windows：`Program Files`、`%LOCALAPPDATA%\Programs`；Linux/macOS 仅作规范描述）+ 项目目录；深度 = 3；单目录超时 = 30 秒；总超时 = 120 秒；权限 = 只读、不提权、不跟随符号链接 / 重解析点；停止条件 = 命中目标已确认身份、达到深度 / 文件数上限、超时或用户要求停止。超出默认边界需先说明并获用户确认，且必须在报告中写明实际参数。
+3. **扫描硬边界（可配置且有默认值）**。默认值：目录 = PATH 各目录 + 标准安装位置（Windows：`Program Files`、`%LOCALAPPDATA%\Programs`；Linux/macOS 仅作规范描述）+ 项目目录；深度 = 3；单目录超时 = 30 秒；总超时 = 120 秒；权限 = 只读、不提权、不跟随符号链接 / 重解析点；停止条件 = 命中目标已确认身份、达到深度 / 文件数上限、超时或用户要求停止。已有授权明确扫描范围时按其执行，超出授权时才需确认，且必须在报告中写明实际参数。
 
    ```powershell
    # Windows PowerShell（本机适用）：限定目录与深度，保留边界留痕
    Get-ChildItem "$env:ProgramFiles" -Filter "git.exe" -Recurse -Depth 3 -ErrorAction SilentlyContinue
    ```
 
-   - 禁止对盘根（`<系统卷>`、`<数据卷>`）做无 `-Depth` 限制的递归扫描；任何扫描记录必须含「目录 / 深度 / 超时 / 权限 / 停止条件」五项【待验证：参数化扫描函数尚未实现】。
+   - 禁止对盘根（`C:\`、`D:\`）做无 `-Depth` 限制的递归扫描；任何扫描记录必须含「目录 / 深度 / 超时 / 权限 / 停止条件」五项【待验证：参数化扫描函数尚未实现】。
    - 深度受限必须显式披露（如 `depth_limited`），不得把「未扫到」写成「未安装」（P5）。
 
 4. **扫描超时先分诊，再归因（V02-87）**。超时本身只说明「未在阈值内完成」，可能原因：网络驱动器 / 远端挂载、杀毒软件实时扫描、大量小文件与元数据开销、权限拒绝重试、边界参数设置错误、无边界递归。必须依次记录：实际扫描路径与深度、超时点所在路径、是否网络路径、错误 / 拒绝记录、已用时间；证据不足时写「原因未确认 + 分诊数据 + 下一步」，**禁止直接写成「无边界递归」**。终止后带更严格边界重扫或请求用户确认，不得静默忽略【待验证：自动分诊脚本尚未实现】。
@@ -151,23 +151,47 @@ status: draft
 
 ## 参考资料
 
-- ../../../Engineering-Task-Templates/docs/engineering-principles.md —— 工程原则 P1~P14 定义
-- ../../modules/README.md —— env-diagnose / tool-registry 模块接口
-- ../../../Engineering-Task-Templates/docs/acceptance-spec.md —— 自动验收规范
+- ../../docs/engineering-principles.md —— 工程原则 P1–P18 定义
+- ../../modules/README.md —— V0.41 公共模块接口、命令与边界
+- ../../registry/capabilities.md —— 当前工具及能力索引
+- ../../docs/acceptance-spec.md —— 自动验收规范
 - ../../docs/skill-authoring-spec.md —— 六章节结构与四层验收规范
-- 案例要点：../../case-studies/INDEX.md#case-001（自动化全绿但真实入口停止失败）
-- 案例要点：../../case-studies/INDEX.md#case-004（本地通过≠真实环境验收，结论必须标注来源）
-- 案例要点：../../case-studies/INDEX.md#case-011（证据不足时禁止向上取整）
-- 案例要点：../../case-studies/INDEX.md#case-014（通用发现层的证据分层、深度披露与超时分诊）
+- 真实案例：../../case-studies/case-001-stopbat-false-negative.md（自动化全绿但真实入口停止失败）
+- 真实案例：../../case-studies/case-004-clean-vm-missing.md（本地通过≠真实环境验收，结论必须标注来源）
+- 真实案例：../../case-studies/case-011-acceptance-verdict-discipline.md（证据不足时禁止向上取整）
+- 真实案例：../../case-studies/case-014-tool-discovery-evidence-levels.md（通用发现层的证据分层、深度披露与超时分诊）
 - ../../case-studies/INDEX.md —— 工程案例索引
-- https://learn.microsoft.com/powershell/module/microsoft.powershell.core/get-command （外部，稳定）
+- https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-command （外部，稳定）
 
-### 本地公共模块用法
+### 公共模块用法（V0.41 校核）
 
-本地用 M05 严格解码并复用目录枚举返回的路径对象。M02 保护接入它的发现调用。遇到未知包或安全门先保留静态证据，记录证据不足与停止原因。规则见 [外部工具静态审查](../../case-studies/INDEX.md#case-018)。
+`MOD-M05` 提供 `runtime_survey`、`check_path`、`decode_text`、`classify_error`：只读调查、路径与解码检查；`runtime_survey` 的写探针只在已有授权临时目录创建并删除空文件。`MOD-M02` 的 `ScopePolicy`／`assess_call` 仅在调用方实际经 `CallGuard` 调用时提供进程内协作式约束，不是 OS 沙箱。`MOD-M07` 只读核验授权，缺独立锚为 `UNVERIFIED`。这些模块不安装工具、不验证 GUI 功能，也不替代本 Skill 的五档证据判定。
 
-接口、测试与限制见 [公共模块说明](../../modules/README.md)。
+接口、测试与限制见 [公共模块说明](../../modules/README.md) 与 [能力索引](../../registry/capabilities.md)。
+
+## V0.4 执行契约与工具索引（有限生效）
+
+> 本表承接 AET V0.41 与学校现行规范；下列边界不因写入提示词而自动成为宿主强制保障。
+
+| 契约项 | 本 Skill 的规定 |
+|---|---|
+| 职责与边界 | 只做只读发现、环境事实采集与证据分级；不安装、不升级、不改 PATH／注册表／系统配置，不替代安全审计。结论只覆盖实际探测的目录、深度、时间与来源环境（P5、P6、P7、P15）。 |
+| 输入与输出 | 输入：待确认工具／依赖清单或未知线索、平台、授权目录与扫描边界（目录、深度、超时、停止条件）。输出：环境事实清单（名称、命令、原始输出或错误、证据档位、来源环境、扫描边界、结论与建议）及未确认项。缺边界时按正文默认值执行并在报告留痕。 |
+| 任务书与授权 | 适用任务按风险等级使用 T1–T4 任务书；V2.0 机器实例须 `schema_version=2.0`、`kind=instance`、单任务且 `simulation_only` 显式为布尔值；实际执行另需宿主核验独立授权、环境、预算与停止条件。发现只读；安装／升级／系统变更须单独明确授权，用户未拒绝不等于授权（P15）。 |
+| 状态分层 | 执行状态只记 `NOT_STARTED／IN_PROGRESS／COMPLETED／BLOCKED／STOPPED`；交付为 `SUBMITTED`；本 Skill 只产出环境事实供验收引用，不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭结论。本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED；AET `preflight` 通过不等于获授权。 |
+| AET 现行能力与限制 | 可调用 `MOD-M05`：`runtime_survey`（CLI `python -B -m modules environment [--python-min X.Y] [--probe-tool NAME]`）、`check_path`、`decode_text`、`classify_error`；`MOD-M01` 仅静态预检；`MOD-M07` 仅只读核验授权且缺锚返回 `UNVERIFIED`；`MOD-M02` 仅在调用方实际使用 `CallGuard`／`assess_call` 时生效，不是 OS 沙箱。`runtime_survey` 只报告工具存在与临时目录写探针，不验证 GUI 功能；写探针限已有目录内临时文件。 |
+| 时间、资源与停止 | 默认单目录超时 30 秒、总超时 120 秒、深度 3，均可配置；到达超时、深度／文件数上限、授权撤回或用户要求停止即停，并披露 `depth_limited` 或超时。`MOD-M03` 时间报告仅建议性，不终止进程。资源消耗无法取得记 `UNKNOWN`，不编造数字（P10、P16）。 |
+| 证据、历史与缺陷 | 证据五档：线索→安装→身份→可运行→功能可用；仅第 5 档可写「可用」，`--version` 成功最多为第 4 档。原始输出与模拟／真实来源分开保存，不改写被扫描资产与历史记录；本轮未探测不等于未安装。非阻断缺陷按 N1／N2 登记缺陷、影响、规避与后续条件，不写成已修复；B0／B1／B2 停止受影响探测（P6、P7、P16、P17）。 |
+| 未知、异常与接管 | 超时、权限拒绝、Store 存根、shim 指向不明或身份证据不足时保留 `UNKNOWN` 并记录已排除项，禁止猜因。需要提权、安装、修改系统或超过扫描边界时停止，交有权限的人决定；接管方仅继承原授权范围并核对剩余时间与已产出清单。 |
+| 与其他 Skill 衔接 | 为 `multi-agent-development` 提供工具／路由可用性事实，为 `software-acceptance` 提供环境证据，为 `project-handoff` 提供环境快照；后续安装或变更不属本 Skill，回到任务授权流程。 |
+| 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实客户端加载、真实 Linux／macOS 与 GUI 全流程 **UNVERIFIED**，不得以候选文本宣称已实测。 |
 
 ## 变更记录
 
-- 2026-12-15 公开整理：调整引用与示例，保留 V0.2.1 草案及全部验收门槛。仅在授权测试副本中演练；命令中的尖括号须替换为已核对的测试值。技术边界不足时停止对应动作并记录原因。
+- 2026-11-29 V0.1 骨架初稿（子代理 A）。
+- 2026-11-30 V0.2 内容迭代：证据分级、误识别防范、扫描目录与深度硬边界、case-001 引用（子代理 A）；案例回填 case-004（主代理整合）。
+- 2026-11-30 V0.2.1 R03 整改：五档证据与「仅功能可用可写可用」；GUI 不设 `--version` 门槛；注册表 / `.lnk` / MSIX / shim / 用户目录的渐进式受控发现；可配置边界默认值；跨平台差异标注未在本机验证；超时分诊禁止直接归因；四层验收标题与 case-014 引用（子代理「外部工具发现与环境诊断」）。
+- 2026-12-20 V0.3.0 候选更新（XUT-AET-V03-R1，SKILL-01）：版本标注 0.3.0；新增「V0.3 工具与能力索引关联」，登记可调用模块/CLI、实际边界与未验证状态；正文流程与安全边界沿用 V0.2.1，未冒充实测。
+- 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
+- 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
+- 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。

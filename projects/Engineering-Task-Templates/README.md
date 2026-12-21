@@ -1,16 +1,12 @@
-# Engineering Task Templates · 1.0
+# Engineering Task Templates · 2.0
 
-[简体中文](README.zh-CN.md)
+Taskbook authoring standard V2.0, pre-release checklist, model authoring/self-check instructions, eight taskbook template classes (Markdown + JSON metadata), schema and examples. This directory is the single public maintenance source for the taskbook standard and templates.
 
-Internal trial for specifying agent work. Eight Markdown templates have matching JSON files. Four examples show how to document scope and evidence.
+- [Taskbook Standard V2.0](Taskbook-Standard/AI%20Agent%20工程任务书编写规范%20V2.0.md)
+- [Templates](Taskbook-Templates/README.md) · [Schema](Taskbook-Templates/taskbook.schema.json)
 
-## Try a bug fix
-1. Read the [standard](Taskbook-Standard/README.md) and select a T1–T4 level.
-2. Copy [04-bugfix](Taskbook-Templates/04-bugfix.md) and its JSON companion. Record the failing steps, allowed changes and expected result.
-3. Compare with [the example](Taskbook-Templates/examples/t2-bugfix.md). Report simulated and live results separately.
+## Version and license
 
-No installation required. Source materials are in Chinese. The [acceptance reference](docs/acceptance-spec.md) describes toolkit v0.2.1. External runners and Word files are excluded.
-
-## License
-
-© 2026 许月绫 (xuyueling97-ctrl). Original material is licensed under [CC BY 4.0](LICENSE). Credit the author, link the source and license, and indicate changes. Third-party dependencies, trademarks and quoted material retain their own terms.
+- V2.0 is the current version effective with AET V0.41 (2026-12-21). Historical v1.0 remains in Git history and local archives; no legacy directory is created.
+- New original standard and templates: **CC BY-NC 4.0** ([LICENSE](LICENSE)) — attribution to 许月绫 (xuyueling97-ctrl) / Xingyue University of Technology, indicate changes; noncommercial use free, commercial use requires separate authorization.
+- Historical v1.0 CC BY 4.0 grants remain valid ([LICENSE-CC-BY-4.0-historical](LICENSE-CC-BY-4.0-historical)).

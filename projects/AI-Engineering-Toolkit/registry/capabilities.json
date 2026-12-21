@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0",
+  "index_version": "0.4.1",
+  "generated_for": "V0.41 EFFECTIVE J-CLOSE-01—06",
+  "status_note": "CONDITIONAL PASS。原测试标记仅限其实际覆盖，FT14 BLOCKED。",
+  "entries": [
+    {
+      "id": "MOD-M01",
+      "name": "preflight 任务前静态检查",
+      "type": "module",
+      "purpose": "检查结构化任务书的结构、字段、依赖、约束冲突、内部输入与目标路径越界、授权声明与运行环境声明，并把结构、合规、授权、环境、运行时准入分层报告。",
+      "module": "modules.preflight:preflight",
+      "location": "modules/preflight.py",
+      "entrypoint": "python -B -m modules preflight <taskbook.json> --root <dir> [--facts F] [--external-input ID PATH] [--now-epoch E]",
+      "inputs": "taskbook JSON（schema_version 1.0，tasks 列表）；root 绝对路径；可选 facts、外部输入授权、now_epoch。",
+      "outputs": "JSON：ok/errors/tasks/eligible/ready；每个 task 含 reasons、structure、compliance、authorization、environment、runtime_admission。 CLI execution_allowed=false，阻断 1，未核验 3。",
+      "parameters": "document（dict）、root（绝对路径）、facts（布尔字典）、external_inputs（task_id -> 绝对路径列表）、emit（可选回调）、now_epoch（可选）。",
+      "environment": "Python >=3.10，仅标准库；Windows 与 POSIX 路径规则均已覆盖，符号链接测试在无权限环境记为 skip。",
+      "limitations": "结构/静态检查通过不等于合规或运行时准入；不执行任务、不启动进程、不检查真实资源；authorization 层只检查任务书内声明的状态与过期时间，不验证批准原件。",
+      "version": "0.4.1",
+      "status": "verified:l0+l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "外部输入授权通过 CLI 参数传入，属执行方自证，不是独立可信锚。"
+      ],
+      "boundary": "只读；不修改被检任务书、工作根或系统配置；不替代 OS 隔离。"
+    },
+    {
+      "id": "MOD-M02",
+      "name": "call_guard 调用前策略闸门与范围判定",
+      "type": "module",
+      "purpose": "在调用 Python 可调用对象前进行指纹、重复/冷却/重试策略判定；新增 ScopePolicy 与 assess_call 给出 ALLOW/DENY/UNKNOWN 三值边界判定，识别高风险写入删除类工具与越界路径。",
+      "module": "modules.call_guard:CallGuard,ScopePolicy,assess_call,fingerprint,inspect_log",
+      "location": "modules/call_guard.py",
+      "entrypoint": "import modules.call_guard（库调用）；无独立 CLI",
+      "inputs": "task_id、tool 名称、arguments（dict/JSON 可序列化值）、policy/scope、invoke 回调。",
+      "outputs": "run() 返回 ok/executed/reason/fingerprint/audit_status 等；assess_call 返回 decision/reasons/paths。",
+      "parameters": "CallGuard(task_id, policy=Policy(), clock=monotonic, classify=None, emit=None, poll_tools=(), retry_safe_tools=(), scope=None)；assess_call(tool, arguments, policy)。",
+      "environment": "Python >=3.10，仅标准库；线程内 RLock 保护。",
+      "limitations": "进程内协作式闸门，不是操作系统沙箱；不拦截绕过 CallGuard 的直接调用；检查 realpath 后仍可能发生路径替换；空允许列表只会得到 UNKNOWN/拒绝，不会放行。禁区上级只接受已知只读工具和相容参数。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "审计回调失败时仅以 success_protected 拒绝后续重试，无法撤回已发生的副作用。"
+      ],
+      "boundary": "不执行系统调用、不修改文件、不终止进程；仅在调用方主动使用本对象时生效。"
+    },
+    {
+      "id": "MOD-M03",
+      "name": "budget 资源与时间预算",
+      "type": "module",
+      "purpose": "进程内额度预留/结算/回收、并发槽位与收尾保留；V0.3 新增绝对截止时间、剩余时间与超时停止提示（time_status、Budget.time_report/should_stop、evaluate_time_spec）。",
+      "module": "modules.budget:Budget,time_status,evaluate_time_spec",
+      "location": "modules/budget.py",
+      "entrypoint": "python -B -m modules budget <time_spec.json> [--now-epoch E]",
+      "inputs": "limits（tokens/cost_usd/subscription_units/platform_credits）、agent_limits、reserve、duration、closing_seconds、slots；时间文档含 task_id 与可选时长/已用/截止时间戳。",
+      "outputs": "Reservation、settle/reclaim 结果、snapshot（含 deadline_epoch）、time_report（state=WITHIN/CLOSING/EXHAUSTED/DEADLINE_PASSED/UNKNOWN、remaining_seconds、can_continue）。",
+      "parameters": "初始值与估算值可为数值或 UNKNOWN；tokens 必须为整数；未知值不会被猜测为 0。",
+      "environment": "Python >=3.10，仅标准库；时间可注入 clock/wall_clock 便于测试。",
+      "limitations": "时间为建议性提示：不会主动中断模型调用或杀死进程，需调用方在检查点轮询 should_stop；不读取真实模型账单或积分，付费消耗一律为 UNKNOWN 除非调用方提供实测值。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "无跨进程持久化额度账本；并发数统计仅限本实例。"
+      ],
+      "boundary": "不扣费、不调用外部计费接口、不安装依赖；超时后由宿主按停止条件处理。"
+    },
+    {
+      "id": "MOD-M04",
+      "name": "lifecycle 任务生命周期与候选冻结",
+      "type": "module",
+      "purpose": "原子检查点持久化与任务状态迁移；V0.3 增加待授权、候选冻结、验收通过、正式生效、关闭状态，并区分施工完成/冻结/验收/生效四条轴。",
+      "module": "modules.lifecycle:Lifecycle",
+      "location": "modules/lifecycle.py",
+      "entrypoint": "python -B -m modules handoff <checkpoint.json> --task ID --version VER",
+      "inputs": "检查点绝对路径、task_id、version、工作项及其 required 标志、迁移原因、证据列表。",
+      "outputs": "检查点 JSON（含 sha256 完整性封装）、迁移结果、handoff()/status_summary()/render_handoff()。",
+      "parameters": "transition(target, reason)；record(item_id, status, evidence, reason)；reopen(actor, reason, evidence, authorize_reopen 回调)；freeze()/accept(reason)/make_effective(reason)。",
+      "environment": "Python >=3.10，仅标准库；同目录临时文件 + os.replace 原子替换。",
+      "limitations": "状态迁移与 reopen 授权由宿主回调决定；本模块不验证回调背后的真实独立身份；检查点不防拥有文件写权限者的整体重写。撤销后重新登记、冻结、验收。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "COMPLETED 状态下不再接受 record，复验需先经 reopen 授权回到 RUNNING。"
+      ],
+      "boundary": "只写指定检查点文件；不创建外部记录、不归档旧资产、不自动宣布验收或生效。"
+    },
+    {
+      "id": "MOD-M05",
+      "name": "environment 路径、文本、错误分类与运行环境调查",
+      "type": "module",
+      "purpose": "路径语法/越界/可写性检查、文本解码、模型参数核验、错误分类与进程身份校验；V0.3 新增 runtime_survey 运行环境调查（OS/Python/工具/可写探针）。",
+      "module": "modules.environment:check_path,classify_error,runtime_survey,verify_process_identity,validate_model_params",
+      "location": "modules/environment.py",
+      "entrypoint": "python -B -m modules environment [--python-min 3.10] [--probe-tool NAME] [--write-dir DIR]",
+      "inputs": "路径字符串、字节数据、错误对象/状态码、无可选调查参数（最低 Python 版本、待探测工具名、探针目录）。",
+      "outputs": "check_path 返回 ok/reason/guidance；runtime_survey 返回 status(PASS/WARN)、os、python、filesystem_encoding、tools、write_access、anomalies。",
+      "parameters": "runtime_survey(python_min=(3, 10), probe_tools=(), write_probe_dir=None)。",
+      "environment": "Python >=3.10；Windows 进程身份校验使用 ctypes，其它平台返回不可用说明。",
+      "limitations": "runtime_survey 只报告缺失工具，不安装、不升级、不改系统设置；写探针仅在临时目录创建一个随即删除的空文件；进程身份校验存在 TOCTOU 窗口，不能替代 OS 强制终止保护。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "无管理员权限或特殊重解析点时部分路径检查按 fail-closed 处理。"
+      ],
+      "boundary": "环境调查；除临时写探针外不写入文件系统；不修改注册表、环境变量或系统配置。"
+    },
+    {
+      "id": "MOD-M06",
+      "name": "audit 证据记录、脱敏、哈希清单与哈希链",
+      "type": "module",
+      "purpose": "事件日志（可选 seq/prev_hash/entry_hash 哈希链）、字段脱敏、证据登记与复核、清单构建/核对/差异比较、样本中位数对比与状态汇总。",
+      "module": "modules.audit:EventLog,redact,verify_evidence,build_manifest,verify_manifest,verify_chain,compare_manifests",
+      "location": "modules/audit.py",
+      "entrypoint": "python -B -m modules verify-evidence <evidence.json>",
+      "inputs": "事件字段、证据登记记录（绝对路径、source_grade、来源）、清单根目录；可选 chained=True。",
+      "outputs": "事件行、脱敏副本、PASS/FAIL/BLOCKED/UNVERIFIED 结果、manifest（相对路径->sha256/bytes/type）。",
+      "parameters": "EventLog(path=None, identities=(), chained=False)；verify_chain(events_or_path)；verify_manifest(manifest, root=None, detect_extra=False)；build_manifest(root, skip=..., exclude_relative=())。",
+      "environment": "Python >=3.10，仅标准库。",
+      "limitations": "普通日志、本地哈希记录与哈希链都不是独立可信证据：拥有写权限者可重写整条链；只有外部锚定/签名/时间戳才算独立证据，本模块不生成此类证据；脱敏是模式匹配，可能漏掉未覆盖的自定义机密格式。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "哈希链在追加失败后需重新打开日志，当前实例不会自动回滚内存序号。"
+      ],
+      "boundary": "只写调用方指定路径；不扫描或删除未指定文件；不替代独立验收或外部审计。"
+    },
+    {
+      "id": "MOD-M07",
+      "name": "authorization 授权记录只读核验",
+      "type": "module",
+      "purpose": "选择性继承自 XUT-INFRA-P0-R1-AET-01 的 Authz 思路：对授权记录做自身摘要、独立锚比对、时间窗、阶段/操作范围、解析后路径根与保护对象核验；缺锚一律 UNVERIFIED 而非放行。",
+      "module": "modules.authorization:evaluate_authorization,record_digest",
+      "location": "modules/authorization.py",
+      "entrypoint": "python -B -m modules authorization <record.json> [--anchor F] [--revocation F] [--now E] [--stage S] [--operation OP] [--target PATH]",
+      "inputs": "授权记录（task_id、taskbook_digest、authorization_ref、effective_at、deadline、allowed_stages、allowed_operations、allowed_roots、protected_objects、budget_limit、authorization_state）、可选锚、可选撤销标记。",
+      "outputs": "JSON：status=ALLOWED/DENIED/UNVERIFIED，reasons 列表，record_digest，anchor_checked；CLI 退出码 0/1/3。",
+      "parameters": "evaluate_authorization(record, anchor=None, *, now, stage=None, operation=None, target=None, revocation=None)。",
+      "environment": "Python >=3.10，仅标准库。",
+      "limitations": "只核验，不导入或写入可信根，不验证批准原件的真实来源；锚必须由调用方从独立渠道取得；路径使用 realpath，检查与操作之间仍可能被替换；本模块不声称具备历史 AET-MIN 的运行信任锚机制。缺阶段、操作或目标不能 ALLOW。受保护对象及下级一律拒绝。上级仅放行授权内的非递归 read、list、stat、inspect、preflight、list_dir、list_directory，其他或未指定操作拒绝并返回 protected_ancestor。宿主必须如实绑定操作和每个源、目标路径，逐个检查，不得用只读标识包装写入或递归访问。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未迁移 AET-MIN 的 stage/op 运行时执行点；授权只被检查、不被强制执行。"
+      ],
+      "boundary": "只读核验；不签发、不撤销、不修改任何授权文件；不继承历史已消费授权。"
+    },
+    {
+      "id": "SKILL-01",
+      "name": "external-tool-discovery 外部工具发现与环境诊断",
+      "type": "skill",
+      "purpose": "按五档证据判定外部工具存在性，诊断 PATH/端口/磁盘等环境要素，区分模拟与真实结论。",
+      "module": "-",
+      "location": "skills/external-tool-discovery/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "环境问题、待探测工具名、可用的本地模块。",
+      "outputs": "证据分级结论、缺失原因与后续指引。",
+      "parameters": "见 SKILL.md 前置条件与执行流程。",
+      "environment": "与 M05 environment 配合；写探测仅用临时文件。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "真实 AI 客户端加载测试未执行。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "不安装大型依赖、不改系统配置、不擅自联网下载。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-02",
+      "name": "local-app-lifecycle 本地应用生命周期",
+      "type": "skill",
+      "purpose": "本地应用的启动、验证、单实例、进程身份校验与优雅/强制停止。",
+      "module": "-",
+      "location": "skills/local-app-lifecycle/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "目标应用入口、进程标识快照、已有实例状态。",
+      "outputs": "启动/停止结论、身份核对证据、异常原因。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 M04 lifecycle、M05 environment 配合。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未在真实桌面应用上执行端到端演练。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "不终止未核对身份的进程；不修改系统服务配置。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-03",
+      "name": "multi-agent-development 多代理协作与算力预算",
+      "type": "skill",
+      "purpose": "受控并行开发：任务拆分、写入隔离、独立审计、预算管理与故障分诊降级。",
+      "module": "-",
+      "location": "skills/multi-agent-development/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "任务拆分、代理分工、写入边界、预算配置。",
+      "outputs": "分工记录、隔离与审计证据、降级说明。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 M02 call_guard、M03 budget、M06 audit 配合。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未开展真实多代理并行运行验收。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "禁止多个代理无协调修改同一文件；不擅自增加付费并发。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-04",
+      "name": "project-handoff 上下文恢复与项目交接",
+      "type": "skill",
+      "purpose": "以落盘检查点、哈希与状态标注完成交出与接手，缺口如实列出。",
+      "module": "-",
+      "location": "skills/project-handoff/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "检查点文件、任务状态、待交接事项与证据路径。",
+      "outputs": "交接说明、恢复步骤、未决缺口清单。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 M04 lifecycle、M06 audit 配合。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未做跨会话真实恢复演练。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "接手方不得凭文档越权操作；不改写历史冻结成果。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-05",
+      "name": "release-readiness 版本冻结、发布分级与安全发布检查",
+      "type": "skill",
+      "purpose": "无 Git 场景哈希冻结基线、发布级别门槛、阻断与授权、撤回回滚准备。",
+      "module": "-",
+      "location": "skills/release-readiness/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "冻结候选、清单、发布级别、授权与检查项。",
+      "outputs": "发布检查结论、证据包、遗留风险。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 M06 audit 的清单工具配合。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未开展真实发布流程演练。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "不擅自清理或发布 GitHub；不自动归档旧版。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-06",
+      "name": "safe-data-management 数据安全、备份恢复与测试隔离",
+      "type": "skill",
+      "purpose": "测试隔离、原生一致性备份、恢复演练、数据污染检查与敏感信息脱敏。",
+      "module": "-",
+      "location": "skills/safe-data-management/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "测试对象、白名单、备份目标、脱敏要求。",
+      "outputs": "隔离与备份方案、演练记录、脱敏报告。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 M05、M06 配合；不自动安装数据库工具。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未在真实数据库上演练备份恢复。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "不对真实生产数据执行破坏性测试。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SKILL-07",
+      "name": "software-acceptance 软件质量与真实环境验收",
+      "type": "skill",
+      "purpose": "四层验收（自动化/真实入口/人工/发布）与 L0–L3 衔接，六态判定并防止越层宣称通过。",
+      "module": "-",
+      "location": "skills/software-acceptance/SKILL.md",
+      "entrypoint": "读取 SKILL.md，满足触发条件后按流程执行",
+      "inputs": "待验交付物、各层证据、必测项与跳过记录。",
+      "outputs": "分层判定结论与缺口清单。",
+      "parameters": "见 SKILL.md。",
+      "environment": "与 verification/ 下检查脚本配合。",
+      "limitations": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。",
+      "version": "0.4.0",
+      "status": "draft:structure-checked-not-loaded",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "未用于独立验收角色评审。",
+        "文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。"
+      ],
+      "boundary": "不自行宣布正式验收通过；必测项跳过不得宣称该层通过。",
+      "document_status": "EFFECTIVE（Skill 文档集合 V0.4；2026-12-21 有限生效；独立验收 CONDITIONAL PASS；行政裁决 APPROVED）",
+      "independent_acceptance": "CONDITIONAL PASS",
+      "administrative_decision": "APPROVED",
+      "runtime_verification": "UNVERIFIED（真实客户端加载及运行行为未验证）",
+      "production_use": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "STD-01",
+      "name": "工程原则 V0.41",
+      "type": "standard",
+      "purpose": "人类授权边界、施工优先、资源预算、历史保护、真实证据、独立验收、阻断区分与合理停止、归档清理、防止重复调查与递归保障的原则文本。",
+      "module": "-",
+      "location": "docs/engineering-principles.md",
+      "entrypoint": "阅读；在任务书中引用编号",
+      "inputs": "无",
+      "outputs": "原则条款 P1–P16 与变更记录",
+      "parameters": "无",
+      "environment": "文本",
+      "limitations": "限 AET 内部使用。不替代学校现行规范。",
+      "version": "0.4.1",
+      "status": "effective:internal",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "需校长批准后生效。"
+      ],
+      "boundary": "不覆盖学校现行有效规范；学校治理规范候选稿仅作参考。"
+    },
+    {
+      "id": "STD-02",
+      "name": "验收规范 V0.41",
+      "type": "standard",
+      "purpose": "定义 L0/L1/L2/L3 分层、必测项、跳过与失败记录规则、独立验收边界。",
+      "module": "-",
+      "location": "docs/acceptance-spec.md",
+      "entrypoint": "阅读；与 verification 脚本对应",
+      "inputs": "无",
+      "outputs": "分层门槛与检查清单",
+      "parameters": "无",
+      "environment": "文本",
+      "limitations": "限 AET 内部使用。不替代学校现行规范。",
+      "version": "0.4.1",
+      "status": "effective:internal",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "L3 多客户端真实 Agent 验收未纳入本轮强制项。"
+      ],
+      "boundary": "不替代独立验收结论。"
+    },
+    {
+      "id": "STD-03",
+      "name": "Skill 编写规范（继承并适配 V0.3）",
+      "type": "standard",
+      "purpose": "规定 SKILL.md 结构、frontmatter、触发条件、安全边界、验收层级与登记要求。",
+      "module": "-",
+      "location": "docs/skill-authoring-spec.md",
+      "entrypoint": "阅读",
+      "inputs": "无",
+      "outputs": "Skill 写作与评审规则",
+      "parameters": "无",
+      "environment": "文本",
+      "limitations": "保留 V0.2.3 继承材料的成熟度。",
+      "version": "0.2.3-inherited",
+      "status": "candidate:inherited",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "尚未逐条对照 V0.3 七个 Skill 的更新内容。"
+      ],
+      "boundary": "不替代 skill-creator 等外部规范。"
+    },
+    {
+      "id": "TPL-02",
+      "name": "工程及交付模板集（九份）",
+      "type": "template-set",
+      "purpose": "验收报告、审计报告、检查点、交接说明、多代理分工、阶段报告、发布检查清单、子代理交付、Skill 模板。",
+      "module": "-",
+      "location": "templates",
+      "entrypoint": "复制模板并按提示填写",
+      "inputs": "工程记录",
+      "outputs": "结构化工程文档",
+      "parameters": "模板版本 0.3.2",
+      "environment": "文本",
+      "limitations": "限 AET 内部使用。工程模板以继承内容为主。",
+      "version": "0.3.2",
+      "status": "effective:internal",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "模板与 M01 字段的机器校验仅覆盖 JSON 类模板。"
+      ],
+      "boundary": "不修改历史模板原文（保留在继承说明中）。"
+    },
+    {
+      "id": "REG-INDEX",
+      "name": "能力索引查询与一致性核验",
+      "type": "index",
+      "purpose": "查询、检索工具/能力条目并核对索引与实际文件、模块属性、CLI 子命令、测试路径和人类可读视图一致。",
+      "module": "registry.query:validate,load_index,render_markdown",
+      "location": "registry/capabilities.json",
+      "entrypoint": "python -B -m registry list|show <ID>|search <term>|verify|write-doc",
+      "inputs": "registry/capabilities.json、registry/capabilities.md、工程文件",
+      "outputs": "列表/条目 JSON/检索结果/一致性问题清单",
+      "parameters": "见 registry/query.py argparse",
+      "environment": "Python >=3.10，仅标准库",
+      "limitations": "verify 只核对存在性与文档同步，不执行工具；状态字段为人工登记，须与实际测试记录一致。",
+      "version": "0.4.1",
+      "status": "verified:l1+l2",
+      "tests": [
+        "verification/verify_public.py"
+      ],
+      "known_issues": [
+        "条目状态更新需人工维护，未自动由测试结果生成。"
+      ],
+      "boundary": "只读查询；write-doc 仅重写 registry/capabilities.md。"
+    }
+  ],
+  "skill_collection": {
+    "collection_version": "V0.4",
+    "skill_version": "0.4.0",
+    "document_status": "EFFECTIVE",
+    "independent_acceptance": "CONDITIONAL PASS",
+    "administrative_decision": "APPROVED",
+    "effective_date": "2026-12-21",
+    "runtime_verification": "UNVERIFIED",
+    "production_use": "NOT_AUTHORIZED",
+    "note": "文档集合生效不等于自动化能力通过验收；status 字段仍表示运行加载状态 draft。"
+  },
+  "public_subset_note": "公开子集索引（19 条）：仅含 modules、skills、docs、工程模板集与索引；任务书规范/模板位于 ../Engineering-Task-Templates/，由该目录 LICENSE 管理；tests 字段指向公开验证脚本。"
+}

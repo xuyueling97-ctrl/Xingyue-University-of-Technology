@@ -1,16 +1,11 @@
 # 工程项目 · Project snapshots
 
-2026-12-15 整合的发布快照。各项目的命令均在相应子目录运行。Run commands from the selected project directory.
+2026-12-15 整合的公开快照；2026-12-21 按 XUT-PUB-V1-01 增量更新核心工程资产（历史快照保留于 Git 历史）。
 
-|项目|版本|来源提交|许可|
+| 项目 | 版本 | 来源/位置 | 许可 |
 |---|---|---|---|
-|[工程任务书模板](Engineering-Task-Templates/README.zh-CN.md)|1.0|d1b88c2a81f372a85d0ce66d1aa32a47c58561b3|[CC BY 4.0](Engineering-Task-Templates/LICENSE)|
-|[AI Prompt Manager](AI-Prompt-Manager/README.zh-CN.md)|0.1.0|5befbc9b846ee3e7dac19c1808e57fc51243cbe2|[MIT](AI-Prompt-Manager/LICENSE)|
+| 工程任务书规范与模板 | 2.0 | [Engineering-Task-Templates](Engineering-Task-Templates/README.zh-CN.md)（单一公开维护源） | CC BY-NC 4.0（新版）；历史 1.0 的 CC BY 4.0 继续有效 |
+| AI Engineering Toolkit 有限公开版 | V0.41（0.4.1） | [AI-Engineering-Toolkit](AI-Engineering-Toolkit/README.md) | 代码/Skills：PolyForm Noncommercial 1.0.0；文档/模板：CC BY-NC 4.0；历史 V0.2.3 的 MIT/CC BY 4.0 继续有效 |
+| AI Prompt Manager | 0.1.0 | [AI-Prompt-Manager](AI-Prompt-Manager/README.md)（快照保留） | MIT |
 
-原项目作者许月绫（xuyueling97-ctrl）。模板包验收规范删去内部修订记录，保留技术规则。管理器通过 Windows 环境变量定位 Edge，附依赖声明。各快照独立适用许可。
-
-## AI Engineering Toolkit · 有限公开版
-
-[中文指南](AI-Engineering-Toolkit/README.md) · [English](AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](AI-Engineering-Toolkit/skills/skill-index.json)
-
-六个本地模块、九份工程与交付模板及七项 Skill 草案。Skill 未经验收，禁止生产使用。完整工具包未获最终验收。代码和 Skill 采用 MIT，工程说明与模板采用 CC BY 4.0。
+许可说明：个人非商业使用免费，商业使用须另行授权；新版非商业限制许可属于 source-available，非严格意义开源。各项目许可仅覆盖各自目录，不扩展至学校视觉资产、其他文档或整个仓库。第三方内容不重新授权。

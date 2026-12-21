@@ -1,16 +1,14 @@
-# Engineering Task Templates · 1.0
+# Engineering Task Templates · 2.0
 
-[English](README.md)
+供编写 AI 工程任务书使用。含 V2.0 任务书编写规范、发布前检查清单、模型编写与自检指令，以及八类任务书模板（Markdown + JSON 元数据）与示例。本目录是任务书规范与模板的**单一公开维护源**；AET 公开版通过相对路径引用本目录，不再保留重复副本。
 
-供编写代理任务书内部试用。含八组 Markdown 与 JSON 模板、四组范围和证据填写示例。
+- 规范：[Taskbook-Standard/AI Agent 工程任务书编写规范 V2.0.md](Taskbook-Standard/AI%20Agent%20工程任务书编写规范%20V2.0.md)
+- 模板：[Taskbook-Templates/README.md](Taskbook-Templates/README.md) · Schema：[taskbook.schema.json](Taskbook-Templates/taskbook.schema.json)
+- 示例：`Taskbook-Templates/examples/t1—t4`
 
-## 试写缺陷修复任务
-1. 阅读[规范](Taskbook-Standard/README.md)，评定 T1–T4 等级。
-2. 复制[缺陷修复模板](Taskbook-Templates/04-bugfix.md)与同名 JSON，填写复现步骤、允许变更及预期结果。
-3. 对照[示例](Taskbook-Templates/examples/t2-bugfix.md)，分别记录模拟和现场结果。
+## 版本与许可
 
-免安装，原材料为中文。[验收参考](docs/acceptance-spec.md)描述工具包 V0.2.1，未附外部执行器和 Word 文件。
-
-## 许可
-
-© 2026 许月绫 (xuyueling97-ctrl). 原创内容采用 [CC BY 4.0](LICENSE)。复用请注明作者、来源和许可，标明改动。 第三方依赖、商标与引用内容适用各自条款。
+- V2.0 为本次更新的现行版本，随 AET V0.41 生效（2026-12-21）；历史 1.0 版保留于 Git 历史及本地历史资产，不另设旧版本目录。
+- 新版原创规范与模板采用 **CC BY-NC 4.0**（[LICENSE](LICENSE)）：署名许月绫（xuyueling97-ctrl）/ 星月理工大学，注明修改，非商业使用免费，商业使用另行授权。
+- 历史 1.0 版本已授予的 **CC BY 4.0** 继续有效、不追溯撤销（[LICENSE-CC-BY-4.0-historical](LICENSE-CC-BY-4.0-historical)）。
+- 本目录仅为编写工具与规范，不构成任何任务执行授权。

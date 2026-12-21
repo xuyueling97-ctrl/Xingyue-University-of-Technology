@@ -1,4 +1,11 @@
-"""Opt-in tool call admission. Observation of an old log never executes a call."""
+"""Opt-in tool call admission. Observation of an old log never executes a call.
+
+``CallGuard`` is an in-process policy gate around Python callables: it records,
+rate-limits and may refuse a call before invoking it. It is **not** an operating
+system sandbox and cannot stop code that does not go through this object.
+``ScopePolicy`` / ``assess_call`` add a three-valued pre-call boundary check
+(ALLOW / DENY / UNKNOWN) over tool names and path-like arguments.
+"""
 
 from collections import deque
 from collections.abc import Mapping
@@ -6,8 +13,11 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 import json
 from math import isfinite
+import os
 from threading import RLock
 from time import monotonic
+
+from .authorization import READ_ONLY_OPERATIONS
 
 
 def fingerprint(tool, arguments, *, target="", revision=""):
@@ -37,6 +47,127 @@ class Policy:
             raise ValueError("guard thresholds must be positive")
 
 
+@dataclass(frozen=True)
+class ScopePolicy:
+    """Boundary for one task: which tools and which path roots a call may touch.
+
+    An empty allow-list never means "allow everything"; it means the boundary is
+    UNKNOWN and calls fail closed. Tool entries may be exact names or ``prefix*``.
+    """
+    allowed_tools: tuple = ()
+    denied_tools: tuple = ()
+    allowed_paths: tuple = ()
+    denied_paths: tuple = ()
+    allow_destructive: bool = False
+
+    def __post_init__(self):
+        for name in ("allowed_tools", "denied_tools", "allowed_paths", "denied_paths"):
+            value = getattr(self, name)
+            if not isinstance(value, (list, tuple)) or any(not isinstance(item, str) or not item.strip() for item in value):
+                raise ValueError(f"{name} must be a sequence of non-empty strings")
+
+
+_ASSESS_DECISIONS = ("ALLOW", "DENY", "UNKNOWN")
+_PATH_KEYS = frozenset({"path", "paths", "target", "targets", "file", "files", "source", "src",
+                        "destination", "dest", "directory", "dir", "root", "output", "inputs"})
+_RISKY_WORDS = ("delete", "remove", "rmdir", "unlink", "truncate", "format", "overwrite",
+                "move", "rename", "purge", "drop", "exec", "shell", "registry", "chmod", "chown")
+
+
+def _tool_match(tool, pattern):
+    return tool.startswith(pattern[:-1]) if pattern.endswith("*") else tool == pattern
+
+
+def _norm_path(value):
+    return os.path.normcase(os.path.realpath(value))
+
+
+def _inside(path, root):
+    try:
+        return os.path.commonpath([_norm_path(path), _norm_path(root)]) == _norm_path(root)
+    except (ValueError, TypeError):
+        return False
+
+
+def _collect_paths(value, key=None):
+    if isinstance(value, Mapping):
+        for child_key in sorted(value, key=str):
+            yield from _collect_paths(value[child_key], str(child_key))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _collect_paths(item, key)
+    elif isinstance(value, str) and key is not None and key.lower() in _PATH_KEYS and value.strip():
+        yield value
+
+
+def _observation_only(value):
+    """Reject nested mutating or recursive directives on a protected ancestor."""
+    if isinstance(value, Mapping):
+        for key, child in value.items():
+            key = str(key).lower()
+            if key in {"operation", "method", "action"}:
+                if not isinstance(child, str) or child not in READ_ONLY_OPERATIONS:
+                    return False
+            if key in {"command", "recursive", "recurse", "overwrite", "delete"} and child:
+                return False
+            if not _observation_only(child):
+                return False
+    elif isinstance(value, (list, tuple)):
+        return all(_observation_only(item) for item in value)
+    return True
+
+
+def assess_call(tool, arguments, policy):
+    """Classify a proposed call as ALLOW, DENY or UNKNOWN before execution.
+
+    Advisory realpath check: subsequent link changes and races are the
+    concern of M01 path resolution, and nothing here enforces OS permissions.
+    """
+    if not isinstance(policy, ScopePolicy):
+        raise ValueError("scope policy must be a ScopePolicy")
+    if not isinstance(tool, str) or not tool.strip():
+        return {"decision": "DENY", "reasons": ["invalid_tool"]}
+    reasons, unknown = [], []
+    tool = tool.strip()
+    if any(_tool_match(tool, pattern) for pattern in policy.denied_tools):
+        return {"decision": "DENY", "reasons": ["tool_denied"]}
+    if not policy.allowed_tools:
+        unknown.append("tool_scope_unverified")
+    elif not any(_tool_match(tool, pattern) for pattern in policy.allowed_tools):
+        return {"decision": "DENY", "reasons": ["tool_out_of_scope"]}
+
+    operation = " ".join(str(arguments.get(k, "")) for k in ("operation", "action", "command", "method")) if isinstance(arguments, Mapping) else ""
+    risky = any(word in (tool + " " + operation).lower() for word in _RISKY_WORDS)
+    if isinstance(arguments, Mapping):
+        command = arguments.get("command")
+        risky = risky or bool(command) or operation.strip().lower() in {"rm", "del", "erase", "kill", "shutdown"}
+    paths = sorted(set(_collect_paths(arguments)))
+    for path in paths:
+        if any(_inside(path, root) for root in policy.denied_paths):
+            return {"decision": "DENY", "reasons": ["path_denied"], "paths": paths}
+        if any(_inside(root, path) for root in policy.denied_paths):
+            # Never let a read-looking argument override a destructive tool.
+            if (tool.removeprefix("fs.") not in READ_ONLY_OPERATIONS or risky
+                    or not _observation_only(arguments)):
+                return {"decision": "DENY", "reasons": ["protected_ancestor"], "paths": paths}
+        if policy.allowed_paths and not any(_inside(path, root) for root in policy.allowed_paths):
+            return {"decision": "DENY", "reasons": ["path_outside_scope"], "paths": paths}
+    if paths and not policy.allowed_paths:
+        unknown.append("path_scope_unverified")
+    if risky and not policy.allow_destructive:
+        if not paths:
+            unknown.append("risky_call_without_path")
+        elif not policy.allowed_paths:
+            unknown.append("risky_call_path_unverified")
+        else:
+            reasons.append("risky_call_not_authorized")
+    if reasons:
+        return {"decision": "DENY", "reasons": reasons, "paths": paths}
+    if unknown:
+        return {"decision": "UNKNOWN", "reasons": unknown, "paths": paths}
+    return {"decision": "ALLOW", "reasons": ["within_declared_scope"], "paths": paths}
+
+
 @dataclass
 class _Call:
     recent: deque = field(default_factory=deque)
@@ -55,10 +186,13 @@ class _Call:
 
 class CallGuard:
     def __init__(self, task_id, policy=None, *, clock=monotonic, classify=None, emit=None,
-                 poll_tools=(), retry_safe_tools=()):
+                 poll_tools=(), retry_safe_tools=(), scope=None):
         self.task_id = task_id
         self.policy = policy or Policy()
         self.clock = clock
+        if scope is not None and not isinstance(scope, ScopePolicy):
+            raise ValueError("scope must be a ScopePolicy")
+        self.scope = scope
         if classify is None:
             from .environment import classify_error
             classify = classify_error
@@ -149,6 +283,13 @@ class CallGuard:
         try:
             with self._lock:
                 call = self._calls.setdefault(key, _Call())
+                if self.scope is not None:
+                    assessment = assess_call(tool, {"args": arguments, "target": target}, self.scope)
+                    if assessment["decision"] != "ALLOW":
+                        outcome = self._blocked(key, call, "scope_" + assessment["decision"].lower()
+                                                + ":" + assessment["reasons"][0], self.clock())
+                        outcome["scope"] = assessment
+                        return outcome
                 denied = self._admit(tool, key, call, self.clock(), poll, retry_reason)
                 if denied is not None:
                     return denied
@@ -208,3 +349,39 @@ def inspect_log(records):
         key = record["fingerprint"]
         counts[key] = counts.get(key, 0) + 1
     return {key: count for key, count in counts.items() if count > 1}
+
+
+def guarded_file_call(task_id, action, path, data, before, guard, *, expected=None, check_clock=None):
+    """Only local fixed effects. The caller must still isolate concurrent directory writers."""
+    import os
+    import hashlib
+    from .environment import verify_open_file
+    if check_clock is None or (action == "modify" and expected is None):
+        raise ValueError("missing_effect_context")
+
+    def write_once():
+        guard()
+        mode = {"create":"x+b", "modify":"r+b"}[action]
+        check_clock()
+        with path.open(mode) as out:
+            identity = verify_open_file(out, path, expected)
+            if action == "modify":
+                if hashlib.sha256(out.read()).hexdigest() != before:
+                    raise ValueError("stale_target")
+                out.seek(0)
+            verify_open_file(out, path, identity)
+            check_clock()
+            if out.write(data) != len(data):
+                raise OSError("short_write")
+            out.truncate()
+            out.flush()
+            os.fsync(out.fileno())
+            verify_open_file(out, path, identity)
+            out.seek(0)
+            return hashlib.sha256(out.read()).hexdigest()
+
+    outcome = CallGuard(task_id).run(action, {"bytes":len(data), "before":before},
+                                     write_once, target=str(path))
+    if not outcome["ok"]:
+        raise RuntimeError("operation_unconfirmed")
+    return outcome["value"]

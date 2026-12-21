@@ -1,10 +1,17 @@
-"""Process-local reservation, usage, time, and concurrency limits."""
+"""Process-local reservation, usage, time, and concurrency limits.
+
+Time control is advisory: ``time_report`` / ``should_stop`` tell a cooperating
+caller that the elapsed window is closing, exhausted or past the absolute
+deadline. Nothing here kills a process or interrupts a model call by itself.
+Unknown usage stays UNKNOWN; no token, credit or cost figure is ever fabricated.
+"""
 
 from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from math import isfinite
 from threading import RLock
+import time
 from time import monotonic
 from uuid import uuid4
 
@@ -12,6 +19,72 @@ from uuid import uuid4
 METERS = ("tokens", "cost_usd", "subscription_units", "platform_credits")
 UNKNOWN = "UNKNOWN"
 ZERO = Decimal(0)
+TIME_STATES = ("WITHIN", "CLOSING", "EXHAUSTED", "DEADLINE_PASSED")
+
+
+def time_status(*, duration=None, closing_seconds=0, elapsed=0, deadline_epoch=None, now_epoch=None):
+    """Pure time-window decision shared by Budget and the CLI.
+
+    Returns state WITHIN / CLOSING / EXHAUSTED / DEADLINE_PASSED plus the
+    remaining seconds of each window (None when that window is not configured).
+    """
+    if (any(type(v) not in (float, int) or not isfinite(v) or v < 0 for v in (elapsed, closing_seconds))
+            or duration is not None and (type(duration) not in (float, int) or not isfinite(duration)
+                                         or duration <= 0 or closing_seconds > duration)):
+        raise ValueError("invalid time window")
+    if deadline_epoch is not None and (type(deadline_epoch) not in (int, float) or not isfinite(deadline_epoch) or type(now_epoch) not in (int, float)
+                                        or not isfinite(now_epoch)):
+        return {"state": "UNKNOWN", "reason": "deadline_or_clock_unavailable",
+                "remaining_seconds": None, "deadline_remaining_seconds": None, "can_continue": False}
+    deadline_remaining = None if deadline_epoch is None else deadline_epoch - now_epoch
+    remaining = None if duration is None else duration - elapsed
+    if deadline_remaining is not None and deadline_remaining <= 0:
+        state, reason = "DEADLINE_PASSED", "deadline_passed"
+    elif remaining is not None and remaining <= 0:
+        state, reason = "EXHAUSTED", "time_exhausted"
+    elif (remaining is not None and remaining <= closing_seconds) or (
+            deadline_remaining is not None and deadline_remaining <= closing_seconds):
+        state, reason = "CLOSING", "closing_window"
+    else:
+        state, reason = "WITHIN", "within_budget"
+    return {"state": state, "reason": reason, "remaining_seconds": remaining,
+            "deadline_remaining_seconds": deadline_remaining,
+            "can_continue": state in ("WITHIN", "CLOSING")}
+
+
+def evaluate_time_spec(spec, *, now_epoch=None):
+    """Evaluate a small JSON time-budget document used by the real CLI entry."""
+    if not isinstance(spec, dict):
+        raise ValueError("time budget spec must be an object")
+    task_id = spec.get("task_id")
+    if not isinstance(task_id, str) or not task_id.strip():
+        raise ValueError("task_id is required")
+    duration, closing = spec.get("duration_seconds"), spec.get("closing_seconds", 0)
+    elapsed = spec.get("elapsed_seconds", 0)
+    for key in ("deadline_epoch", "absolute_deadline_epoch", "elapsed_seconds", "duration_seconds", "closing_seconds"):
+        if key in spec and spec[key] is None:
+            raise ValueError("null " + key)
+    deadline = spec.get("deadline_epoch", spec.get("absolute_deadline_epoch"))
+    if spec.get("absolute_deadline_epoch", deadline) != deadline:
+        raise ValueError("conflicting deadlines")
+    for name, value in (("duration_seconds", duration), ("closing_seconds", closing), ("elapsed_seconds", elapsed)):
+        if value is not None and (type(value) not in (int, float) or not isfinite(value) or value < 0):
+            raise ValueError(f"invalid {name}")
+    if duration is not None and duration <= 0:
+        raise ValueError("duration_seconds must be positive")
+    if closing and (duration is None or closing > duration):
+        raise ValueError("closing_seconds requires a duration and must not exceed it")
+    if deadline is not None and (type(deadline) not in (int, float) or not isfinite(deadline)):
+        raise ValueError("invalid deadline_epoch")
+    if deadline is not None:
+        now_epoch = time.time() if now_epoch is None else now_epoch
+    report = time_status(duration=duration or None, closing_seconds=closing or 0, elapsed=elapsed,
+                         deadline_epoch=deadline, now_epoch=now_epoch)
+    return {"task_id": task_id, "elapsed_seconds": elapsed,
+            "duration_seconds": duration if duration is not None else UNKNOWN,
+            "closing_seconds": closing, "deadline_epoch": deadline if deadline is not None else UNKNOWN,
+            **report}
+
 
 
 def _amounts(values):
@@ -46,8 +119,13 @@ class Reservation:
 
 class Budget:
     def __init__(self, task_id, *, limits, agent_limits=None, reserve=None, duration=None,
-                 closing_seconds=0, slots=1, resource_minimums=None, clock=monotonic, emit=None):
+                 closing_seconds=0, slots=1, resource_minimums=None, clock=monotonic, emit=None,
+                 deadline_epoch=None, wall_clock=time.time):
         self.task_id, self.clock, self.emit = task_id, clock, emit
+        if deadline_epoch is not None and (type(deadline_epoch) not in (int, float)
+                                            or not isfinite(deadline_epoch)):
+            raise ValueError("deadline_epoch must be a finite epoch timestamp")
+        self.deadline_epoch, self.wall_clock = deadline_epoch, wall_clock
         self.limits = _amounts(limits)
         self.agent_limits = {key: _amounts(value) for key, value in (agent_limits or {}).items()}
         self.reserve = _amounts(reserve or {})
@@ -55,9 +133,9 @@ class Budget:
             limit = self.limits.get(key)
             if limit is None or amount is None or amount > limit:
                 raise ValueError("closing reserve requires a sufficient known total limit")
-        if (type(slots) is not int or slots < 1 or not isfinite(closing_seconds)
+        if (type(slots) is not int or slots < 1 or type(closing_seconds) not in (int, float) or not isfinite(closing_seconds)
                 or closing_seconds < 0 or (duration is None and closing_seconds)
-                or (duration is not None and (not isfinite(duration) or duration <= 0
+                or (duration is not None and (type(duration) not in (int, float) or not isfinite(duration) or duration <= 0
                                               or closing_seconds > duration))):
             raise ValueError("invalid concurrency or time limit")
         self.slot_limit = self.slot_maximum = slots
@@ -82,6 +160,12 @@ class Budget:
         return None if None in amounts else sum(amounts, ZERO)
 
     def _policy(self, agent, estimate, closing, *, after_settlement=False):
+        if self.deadline_epoch is not None and not after_settlement:
+            now = self.wall_clock()
+            if type(now) not in (int, float) or not isfinite(now) or now >= self.deadline_epoch:
+                return "deadline_passed_or_unknown"
+            if not closing and now >= self.deadline_epoch - self.closing_seconds:
+                return "time_reserved_for_closing"
         if self._resource_block and not after_settlement:
             return self._resource_block
         elapsed = self.clock() - self.started
@@ -196,6 +280,65 @@ class Budget:
                 "elapsed_seconds": self.clock() - self.started,
                 "duration_seconds": self.duration if self.duration is not None else UNKNOWN,
                 "closing_seconds": self.closing_seconds,
+                "deadline_epoch": self.deadline_epoch if self.deadline_epoch is not None else UNKNOWN,
                 "active_slots": len(self._leases), "slot_limit": self.slot_limit,
                 "resource_block": self._resource_block,
             }
+
+    def time_report(self, now_epoch=None):
+        """Advisory wall-clock/elapsed state; callers decide whether to stop."""
+        report = time_status(duration=self.duration, closing_seconds=self.closing_seconds,
+                             elapsed=self.clock() - self.started, deadline_epoch=self.deadline_epoch,
+                             now_epoch=self.wall_clock() if now_epoch is None else now_epoch)
+        self._event("time_check", "PASS" if report["can_continue"] else "BLOCKED", **report)
+        return report
+
+    def should_stop(self, now_epoch=None):
+        """True when the elapsed window is exhausted or the absolute deadline passed."""
+        return not self.time_report(now_epoch=now_epoch)["can_continue"]
+
+
+class Window:
+    """Absolute non-renewable window. Each intent reserves one sequential operation."""
+    def __init__(self, record, budget, now):
+        self.start, self.end = record["effective_at"], record["deadline"]
+        self.closing = budget["closing_minutes"] * 60
+        self.duration = self.end - self.start
+        if not (0 < self.duration <= record["budget_limit"] <= budget["duration_minutes"] * 60
+                and 0 <= self.closing < self.duration):
+            raise ValueError("window_mismatch")
+        for key in ("deadline_epoch", "absolute_deadline_epoch"):
+            if key in budget and self.end > budget[key]:
+                raise ValueError("deadline_extension")
+        self.check(now)
+
+    def check(self, now):
+        state = time_status(duration=self.duration, closing_seconds=self.closing,
+                            elapsed=max(0, now-self.start), deadline_epoch=self.end, now_epoch=now)
+        if now < self.start or state["state"] != "WITHIN" or now >= self.end-self.closing:
+            raise ValueError("outside_work_window")
+
+    def reserve(self, previous, index, now):
+        self.check(now)
+        if type(index) is not int or len(previous) != index:
+            raise ValueError("reservation_sequence")
+        last = self.start
+        for i, item in enumerate(previous):
+            if (item["index"] != i or item["deadline"] != self.end or item["start"] != self.start
+                    or not last <= item["reserved"] <= item["finished"] <= now
+                    or item["reserved"] >= self.end - self.closing
+                    or item["elapsed"] != item["finished"] - self.start
+                    or item["remaining"] != self.end - item["finished"]):
+                raise ValueError("continuity_lost")
+            last = item["finished"]
+        return dict(index=index, start=self.start, deadline=self.end, reserved=now)
+
+    def settle(self, lease, now):
+        if (lease.get("settled") or lease["start"] != self.start or lease["deadline"] != self.end
+                or not self.start <= lease["reserved"] <= now < self.end
+                or lease["reserved"] >= self.end-self.closing):
+            raise ValueError("settlement_rejected")
+        lease["settled"] = True
+        return dict(index=lease["index"], reserved=lease["reserved"], finished=now,
+                    elapsed=now-self.start, remaining=self.end-now, start=self.start,
+                    deadline=self.end, settlement="CLOSING" if now >= self.end-self.closing else "WORK")

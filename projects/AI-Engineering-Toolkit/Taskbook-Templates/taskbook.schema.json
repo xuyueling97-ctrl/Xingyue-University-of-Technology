@@ -1,0 +1,315 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "kind": {
+      "const": "instance"
+    },
+    "simulation_only": {
+      "type": "boolean"
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "EXTERNAL_REQUIRED"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "python_min": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "python_min"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task_level": {
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ]
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "path",
+                "required"
+              ]
+            },
+            "minItems": 0
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allow": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "deny": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "owner",
+              "allow",
+              "deny"
+            ]
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "operator": {
+                  "enum": [
+                    "==",
+                    "!=",
+                    ">",
+                    "<",
+                    ">=",
+                    "<="
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                }
+              },
+              "required": [
+                "scope",
+                "key",
+                "operator",
+                "value"
+              ]
+            },
+            "minItems": 0
+          },
+          "dependencies": {
+            "const": []
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "duration_minutes": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "closing_minutes": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "duration_minutes",
+              "closing_minutes"
+            ]
+          },
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "recovery": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "stop_conditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "independence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownership": {
+            "type": "string",
+            "minLength": 1
+          },
+          "conflict_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_level": {
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ]
+          }
+        },
+        "required": [
+          "task_id",
+          "task_level",
+          "objective",
+          "baseline",
+          "inputs",
+          "outputs",
+          "permissions",
+          "constraints",
+          "dependencies",
+          "budget",
+          "acceptance",
+          "recovery"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "task_level": {
+                  "enum": [
+                    "T2",
+                    "T3",
+                    "T4"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "stop_conditions"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "task_level": {
+                  "enum": [
+                    "T3",
+                    "T4"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "evidence",
+                "ownership",
+                "conflict_policy"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "task_level": {
+                  "enum": [
+                    "T4"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "independence"
+              ]
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "simulation_only",
+    "authorization",
+    "environment",
+    "tasks"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

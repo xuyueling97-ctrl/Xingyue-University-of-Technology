@@ -1,6 +1,6 @@
 # 子代理交付说明（Subagent Delivery）
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
 
 > 使用说明：本模板落实 P14，子代理完成任务后填写，作为向主代理交接的唯一交付入口；
@@ -34,7 +34,7 @@
 
 | 自检项 | 命令 | 真实输出摘要 |
 |---|---|---|
-| <骨架自检> | `python -B verification/check_public.py` | <如 SUMMARY: PASS=<实测> FAIL=0> |
+| <骨架自检> | `python verification/check_toolkit.py` | <如 SUMMARY: PASS=66 FAIL=0 WARN=0> |
 | | | |
 
 ## 3. 未完成与遗留
@@ -68,5 +68,5 @@
 - 交付编号：DL-20261130-C；代理：<子代理 C / general-purpose>；任务状态：全部完成
 - 自我声明：本轮仅写 templates/ 下白名单文件，白名单外零写入
 - 清单：templates/checkpoint-template.md（新增，P12 检查点模板）
-- 自检：`python -B verification/check_public.py` → SUMMARY: PASS=<实测> FAIL=0（占位，以真实输出为准）
+- 自检：`python verification/check_toolkit.py` → SUMMARY: PASS=66 FAIL=0（占位，以真实输出为准）
 - 遗留：templates/README.md 登记行待主代理复核；待确认：无；问题：无

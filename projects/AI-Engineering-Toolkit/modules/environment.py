@@ -376,7 +376,9 @@ def classify_error(error: Any, *, status_code: int | str | None = None) -> dict[
         match = re.search(_ERROR_CODE + r"([45]\d{2})\b", detail, re.IGNORECASE)
         if match is not None:
             code = int(match[1])
-    if code == 429:
+    if code == 408:
+        category, reason = "transient", "request_timeout"
+    elif code == 429:
         category, reason = "transient", "rate_limited"
     elif code is not None and 500 <= code <= 599:
         category, reason = "transient", "server_error"
@@ -647,3 +649,125 @@ def verify_process_identity(pid: int, expected_create_time: datetime | str | int
         "guidance": [],
         "evidence": evidence,
     }
+
+
+def runtime_survey(*, python_min=(3, 10), probe_tools=(), write_probe_dir=None):
+    """Read-only survey of the runtime: OS, Python, tools, write access.
+
+    Writes only one short-lived probe file in the temp directory (or
+    ``write_probe_dir``) and removes it. Never installs, upgrades or changes
+    system configuration; missing tools are reported, not fixed.
+    """
+    import platform
+    import shutil
+    import sys
+    import tempfile
+
+    if (not isinstance(python_min, tuple) or len(python_min) != 2
+            or not all(type(part) is int and part >= 0 for part in python_min)):
+        raise ValueError("python_min must be a (major, minor) tuple")
+    current = sys.version_info[:2]
+    anomalies = []
+    if current < tuple(python_min):
+        anomalies.append("python_below_minimum")
+    encoding = sys.getfilesystemencoding()
+    if encoding.replace("-", "").lower() != "utf8":
+        anomalies.append("non_utf8_filesystem_encoding")
+
+    tools = {}
+    for name in probe_tools:
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("probe_tools entries must be non-empty strings")
+        found = shutil.which(name)
+        tools[name] = found
+        if found is None:
+            anomalies.append("tool_missing:" + name)
+
+    probe_dir = Path(write_probe_dir) if write_probe_dir is not None else Path(tempfile.gettempdir())
+    try:
+        if not probe_dir.is_dir():
+            raise NotADirectoryError(str(probe_dir))
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=probe_dir,
+                                         prefix=".aet-write-probe-", delete=True) as stream:
+            stream.write("probe\n")
+        write_check = {"path": str(probe_dir), "writable": True, "error": None}
+    except OSError as error:
+        write_check = {"path": str(probe_dir), "writable": False, "error": type(error).__name__}
+        anomalies.append("probe_dir_not_writable")
+
+    return {
+        "schema_version": "1.0",
+        "status": "WARN" if anomalies else "PASS",
+        "os": {"system": platform.system(), "release": platform.release(),
+               "version": platform.version(), "machine": platform.machine()},
+        "python": {"version": platform.python_version(), "implementation": platform.python_implementation(),
+                   "executable": sys.executable, "min_supported": f"{python_min[0]}.{python_min[1]}",
+                   "meets_minimum": current >= tuple(python_min)},
+        "filesystem_encoding": encoding,
+        "cwd": os.getcwd(),
+        "tools": tools,
+        "write_access": write_check,
+        "anomalies": anomalies,
+        "guidance": ["Missing tools are reported only; install them only with separate authorization."
+                     ] if anomalies else [],
+    }
+
+
+def exact_path(root, relative):
+    """Only canonical relative components under an existing, unaliased host root."""
+    import pathlib
+    import stat
+    base = pathlib.Path(root)
+    if not base.is_absolute() or not base.is_dir() or base.resolve() != base:
+        raise ValueError("unsafe_root")
+    if not isinstance(relative, str) or any(c in relative for c in ":\\\x00"):
+        raise ValueError("path_alias")
+    for part in relative.split("/"):
+        if (not part or part[-1] in " ." or pathlib.PureWindowsPath(part).is_reserved()
+                or any(ord(c) < 32 or c in '<>"|?*' for c in part)):
+            raise ValueError("path_alias")
+    path = base / relative
+    for item in [*reversed(path.parents), path]:
+        try:
+            info = item.lstat()
+        except FileNotFoundError:
+            if item == path:
+                break
+            raise
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 1024:
+            raise ValueError("link")
+        if item == path and (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1):
+            raise ValueError("not_single_regular_file")
+    if path.exists() and path.name not in {p.name for p in path.parent.iterdir()}:
+        raise ValueError("noncanonical_name")
+    if str(path.resolve()) != str(path) or not path.is_relative_to(base):
+        raise ValueError("outside_or_alias")
+    return path
+
+
+def file_identity(path):
+    import stat
+    st = path.lstat()
+    if (not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or not st.st_ino
+            or getattr(st, "st_file_attributes", 0) & 1024):
+        raise ValueError("unsafe_identity")
+    return st.st_dev, st.st_ino
+
+
+def verify_open_file(stream, path, expected=None):
+    import os
+    current = file_identity(path)
+    handle = os.fstat(stream.fileno())
+    if current != (handle.st_dev, handle.st_ino) or (expected is not None and expected != current):
+        raise ValueError("identity_changed")
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+        buf = ctypes.create_unicode_buffer(32768)
+        size = ctypes.windll.kernel32.GetFinalPathNameByHandleW(
+            ctypes.c_void_p(msvcrt.get_osfhandle(stream.fileno())), buf, len(buf), 0)
+        if not 0 < size < len(buf) or buf.value[4:] != str(path):
+            raise ValueError("final_path_changed")
+    if str(path.resolve(strict=True)) != str(path):
+        raise ValueError("path_changed")
+    return current

@@ -1,61 +1,101 @@
-# 软件开发模板 V1.0
+# 软件开发模板 V2.0 · AET V0.41 内部生效
 
-用于具有明确接口和交付物的软件变更。 适用 T2、T3。全部字段均须填写，标为可选的字段可以删去。没有适用内容时写明“无”及适用前提。结构化时按同名元数据字段录入。
+用于具有明确接口和交付物的软件变更。
 
-## 任务编号
+适用等级为 T2、T3。
 
-{{task_id}}
+生成单任务 instance，显式填写布尔 simulation_only。使用 instantiate_v2 保留专项字段。仅接受 EXTERNAL_REQUIRED。时长与收尾用分钟，起止用 epoch 秒，恢复不得延长截止。
 
-## 目标及完成判据
+风险字段逐级累加。T2 增加 stop_conditions，T3 增加 evidence、ownership、conflict_policy，T4 增加 independence。仅在模板适用等级内填写。降级时必须提供 original_level 和 risk_change，包含 from、to、reason、evidence、approval_ref。
 
-{{objective}}
-
-## 基线、工作根与版本
-
-{{baseline}}
-
-## 输入、来源和可达性
-
-{{inputs}}
-
-## 交付物及位置
-
-{{outputs}}
-
-## 授权主体、允许与禁止
-
-{{permissions}}
-
-## 带作用域的结构化约束
-
-每项填 scope、key、operator、value，标明本地、云端或测试环境。
-
-{{constraints}}
-
-## 任务依赖与前置条件
-
-{{dependencies}}
-
-## 预算、时长、资源与收尾
-
-{{budget}}
-
-## 验收入口、预期与证据
+## 验收要求
 
 保存模块、集成和真实入口的各项验证证据。
 
+## 任务编号（必填）
+
+{{task_id}}
+
+## 目标及完成判据（必填）
+
+写明可复验的成功判据
+
+{{objective}}
+
+## 基线、工作根与版本（必填）
+
+{{baseline}}
+
+## 输入、来源和可达性（必填）
+
+{{inputs}}
+
+## 交付物及位置（必填）
+
+{{outputs}}
+
+## 授权主体、允许与禁止（必填）
+
+列出 owner、allow、deny，附逐操作外部授权
+
+{{permissions}}
+
+## 带作用域的结构化约束（必填）
+
+{{constraints}}
+
+## 任务依赖与前置条件（必填）
+
+{{dependencies}}
+
+## 预算、时长、资源与收尾（必填）
+
+duration_minutes 大于 closing_minutes，收尾非负，按原始时窗恢复
+
+{{budget}}
+
+## 验收入口、预期与证据（必填）
+
+逐项写操作、预期、证据来源及失败处理
+
 {{acceptance}}
 
-## 检查点、暂停及恢复
+## 检查点、暂停及恢复（必填）
 
 {{recovery}}
 
-## 接口与集成计划
-
-给出正常入口、兼容基线、数据迁移边界和阶段门槛。
+## 接口与集成计划（必填）
 
 {{integration_contract}}
 
-## 补充说明（可选）
+## 非空字符串列表，列明越界、授权失效、预算耗尽等停止条件。（必填）
+
+{{stop_conditions}}
+
+## 补充说明及待决定事项（可选）
 
 {{notes}}
+
+## 原始操作证据位置、前后摘要及未决义务（T3、T4 必填）
+
+{{evidence}}
+
+## 非施工方复验方式与生效裁决（T4 必填）
+
+{{independence}}
+
+## 每项输出的责任人和路径归属（T3、T4 必填）
+
+{{ownership}}
+
+## 冲突时停工、保存现场和裁决方式（T3、T4 必填）
+
+{{conflict_policy}}
+
+## 风险复核前的任务等级（降级时必填）
+
+{{original_level}}
+
+## 校长批准的降级记录及证据（降级时必填）
+
+{{risk_change}}

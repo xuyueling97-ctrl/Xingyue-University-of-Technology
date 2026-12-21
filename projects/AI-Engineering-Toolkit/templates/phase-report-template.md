@@ -1,13 +1,13 @@
 # 阶段开发报告（Phase Report）
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
 
 > 使用说明：本模板落实 P13——每个开发阶段结束后立即形成阶段报告，并**随阶段进展
-> 逐步落盘更新，不得等整个项目结束后才补写**（配合 P12：先落盘报告骨架，各节随进展填充）。
+> 按阶段或风险更新，不得等整个项目结束后才补写**（配合 P12：先落盘报告骨架，各节随进展填充）。
 > 复制到 `<项目根>/docs/` 后命名如 `phase-report-<版本>.md`；
 > 头部「上次更新」每轮落盘后必须刷新。
-> 示例：新增输入验证后，记录修改清单、失败复现和复测结论。
+> 历史范例：[../docs/phase-report-v0.1.md](../docs/phase-report-v0.1.md)（已完成定稿）。
 > 填写完成后删除各节「填写提示」行。
 
 - 阶段：<如 V0.2：模板与接力机制建设>
@@ -35,24 +35,24 @@
 ## 3. 测试命令与真实执行结果（要素三）
 
 > 填写提示：只登记真实执行过的命令与真实输出摘要；没跑过不得写结果（P1、P6、P7）；
-> 自动化结果不得写成「验收通过」（P1），等级判定见 ../../Engineering-Task-Templates/docs/acceptance-spec.md。
+> 自动化结果不得写成「验收通过」（P1），等级判定见 docs/acceptance-spec.md。
 
 | 命令 | 执行时间 | 真实输出摘要 | 结论级别 |
 |---|---|---|---|
-| `python -B verification/check_public.py` | <时间> | <如 SUMMARY: PASS=<实测> FAIL=0> | 自动化通过（L0） |
+| `python verification/check_toolkit.py` | <时间> | <如 SUMMARY: PASS=66 FAIL=0 WARN=0> | 自动化通过（L0） |
 | | | | |
 
 ## 4. 未完成事项和已知问题（要素四）
 
 - 未完成：<事项 + 原因 + 建议入口；无则写「无」>
-- 已知问题：<现象 / 影响 / 规避；登记 ../docs/limitations.md 的在此引用编号，如 KI-<n>>
+- 已知问题：<现象 / 影响 / 规避；登记 ../docs/known-issues.md 的在此引用编号，如 KI-<n>>
 
 ## 5. 主代理与子代理分工（要素五）
 
 > 填写提示：写明每个代理的职责与文件白名单（P14）。详细任务书用
 > [multi-agent-assignment-template.md](multi-agent-assignment-template.md)，
 > 子代理交付用 [subagent-delivery-template.md](subagent-delivery-template.md)；
-> 示例：一人只写实现，一人只写测试，复核人只读两者。
+> 分工实例参照 ../docs/phase-report-v0.1.md §2.2。
 
 | 角色 | 职责 | 文件白名单 | 状态 |
 |---|---|---|---|
@@ -73,11 +73,11 @@
 
 - 建议：<下一步做什么、为什么、优先级>
 - 接力入口：<读哪些文件、跑哪些命令、从哪个检查点恢复（P12），如：先读 <文档路径>，
-  再运行 `python -B verification/check_public.py`，从 <检查点路径> 继续>
-- 遗留待确认项：<登记 ../docs/decisions.md 的在此引用条目号>
+  再运行 `python verification/check_toolkit.py`，从 <检查点路径> 继续>
+- 遗留待确认项：<登记 ../docs/pending-confirmations.md 的在此引用条目号>
 
 ## 8. 变更记录
 
-> 填写提示：每次落盘更新追加一行（P12），格式如 `- 2026-11-30 02:10 补齐 §3（<执行者>）`。
+> 填写提示：阶段切换或关键变更时追加一行（P12），格式如 `- 2026-11-30 02:10 补齐 §3（<执行者>）`。
 
 - <日期时间> <本次更新内容>（<执行者>）

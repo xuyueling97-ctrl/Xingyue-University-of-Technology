@@ -2,9 +2,11 @@
 
 - [星月理工大学2027年招生简章 V1.0](../admissions/2027/招生简章.md)（虚构企划作品）
 - [B2 原始生成提示词与使用许可](../admissions/2027/prompts/README.md)
-- [科研课题总纲与大纲](../research/科研课题总纲.md)（研究规划）
+- [科研课题总纲与大纲](../research/科研课题总纲.md)（科研体系 V0.4；研究规划）
 - [副校长许星铃任命书](appointments/副校长许星铃任命书.md)（企划展示文件，XUT-AP-2026-001）
 - [公开素材索引](../assets/README.md)
+- [公共规范（五份，2026-12-21 现行）](../norms/README.md)
+- [工程任务书规范与模板 V2.0](../projects/Engineering-Task-Templates/README.zh-CN.md)
 
 ## 工程与实验 · Projects and experiments
 

@@ -1,11 +1,11 @@
 ---
 name: safe-data-management
-description: 数据安全、备份恢复与测试隔离：测试目标按白名单与真实路径核对阻断、活跃库用原生一致性备份、恢复演练在独立临时目录、区分业务写入与测试污染，交付副本与日志凭据脱敏。
-version: 0.2.1
+description: 数据安全、备份恢复与测试隔离：测试目标按白名单与真实路径核对阻断、活跃库用原生一致性备份、恢复演练在独立临时目录、区分业务写入与测试污染，备份与日志凭据脱敏。
+version: 0.4.0
 status: draft
 ---
 
-状态：草案（Skill V0.2.1），未经验收，不得用于生产
+状态：草案（Skill V0.4.0；集合 V0.4 文档集合于 2026-12-21 有限生效，独立验收 CONDITIONAL PASS；真实客户端加载及运行 UNVERIFIED，不得宣称生产可用）
 
 # 数据安全、备份恢复及测试隔离（safe-data-management）
 
@@ -29,7 +29,7 @@ status: draft
 - 上线前、大改动前、数据迁移前的备份与恢复演练；
 - 测试或人工验收后检查正式库是否被误写（污染检查）；
 - 活跃数据库（有并发写入 / WAL）的一致性备份；
-- 交付副本、日志、命令输出中凭据与 token 的脱敏；
+- 备份文件、日志、命令输出中凭据与 token 的脱敏；
 - 数据操作失败后的原因定位与报告（P5）。
 
 不适用于：
@@ -47,7 +47,7 @@ status: draft
 
 ## 执行流程
 
-1. **数据资产盘点（只读）**。列出正式库连接配置、数据文件路径、缓存与用户目录；本步骤禁止修改任何配置。
+1. **数据资产盘点（只读）**。列出正式库连接配置、数据文件路径、缓存与用户目录；本步骤禁止修改任何配置。目录要求完全一致时用 verify_manifest(..., detect_extra=True)，逐项复核新增项，普通模式只核对清单对象。
 
    ```powershell
    Get-ChildItem "$env:APPDATA\myapp" -Recurse -Include *.db,*.sqlite -ErrorAction SilentlyContinue
@@ -59,9 +59,9 @@ status: draft
 2. **建立正式库基线（污染检查的前置，P3）**。测试开始前记录只读基线：文件哈希、mtime、大小、关键表行数、更新时间戳字段值；SQLite 另记 `-wal` / `-shm` 是否存在及其大小。
 
    ```powershell
-   Get-FileHash "<DATA_ROOT>\main.db" -Algorithm SHA256 | Set-Content "$env:TEMP\baseline-hash.txt"
-   Get-Item "<DATA_ROOT>\main.db" | Select-Object Length, LastWriteTime
-   sqlite3 "file:<DATA_ROOT>\main.db?mode=ro" "PRAGMA integrity_check; SELECT COUNT(*) FROM orders;"
+   Get-FileHash "D:\data\myapp\main.db" -Algorithm SHA256 | Set-Content "$env:TEMP\baseline-hash.txt"
+   Get-Item "D:\data\myapp\main.db" | Select-Object Length, LastWriteTime
+   sqlite3 "file:D:\data\myapp\main.db?mode=ro" "PRAGMA integrity_check; SELECT COUNT(*) FROM orders;"
    ```
 
    【待实现】基线记录与比对脚本（哈希 + 行数 + 时间戳 + WAL 状态四要素自动比对）。
@@ -75,8 +75,8 @@ status: draft
    import os, sqlite3, sys
    from pathlib import Path
 
-   ALLOWED_ROOTS = [Path(os.environ["TEST_ROOT"]).resolve(strict=True)]
-   PROD_DB       = (Path(os.environ["DATA_ROOT"]) / "main.db").resolve(strict=True)
+   ALLOWED_ROOTS = [Path(r"D:\ci\sandbox").resolve()]
+   PROD_DB       = Path(r"D:\data\myapp\main.db")
 
    def fail(msg, detail=""):
        print(f"[GUARD] 中止：{msg} {detail}", file=sys.stderr)
@@ -118,21 +118,21 @@ status: draft
    - **活跃 SQLite 库**：用原生一致性备份，禁止直接复制 `main.db`（会丢掉 `-wal` 中已提交事务，回滚到旧状态）：
 
    ```powershell
-   sqlite3 "<DATA_ROOT>\main.db" ".backup '<BACKUP_ROOT>\myapp-20261130\main.db'"
-   # 或 sqlite3 3.27+：VACUUM INTO '<BACKUP_ROOT>\...\main.db'（目标必须不存在，生成紧凑副本）
+   sqlite3 "D:\data\myapp\main.db" ".backup 'E:\backup\myapp-20261130\main.db'"
+   # 或 sqlite3 3.27+：VACUUM INTO 'E:\backup\...\main.db'（目标必须不存在，生成紧凑副本）
    ```
 
    - **活跃 PostgreSQL / MySQL**：用逻辑一致性备份，禁止直接复制数据目录。
 
    ```powershell
-   pg_dump --format=custom --file="<BACKUP_ROOT>\app-20261130.dump" mydb
-   mysqldump --single-transaction --routines --triggers mydb > "<BACKUP_ROOT>\app-20261130.sql"
+   pg_dump --format=custom --file="E:\backup\app-20261130.dump" mydb
+   mysqldump --single-transaction --routines --triggers mydb > "E:\backup\app-20261130.sql"
    ```
 
    - **非数据库文件树**：用**非破坏性**复制，禁止 `robocopy /MIR`、`/PURGE` 或任何「让目标与源完全一致」的镜像参数——它们会删除备份目录中已有的历史备份，且源端误删会同步传播到备份：
 
    ```powershell
-   robocopy "<DATA_ROOT>" "<BACKUP_ROOT>\myapp-20261130" /E /XJ /R:2 /W:2 /LOG:"<BACKUP_ROOT>\robocopy-20261130.log"
+   robocopy "D:\data\myapp" "E:\backup\myapp-20261130" /E /XJ /R:2 /W:2 /LOG:"E:\backup\robocopy-20261130.log"
    if ($LASTEXITCODE -ge 8) { throw "备份失败，robocopy 退出码 $LASTEXITCODE" }   # 0~7 为成功
    ```
 
@@ -144,7 +144,7 @@ status: draft
    $drill = Join-Path $env:TEMP ("restore-drill-" + (Get-Date -Format yyyyMMddHHmmss))
    New-Item -ItemType Directory -Path $drill | Out-Null
    if (Test-Path (Join-Path $drill "main.db")) { throw "目标已存在，禁止覆盖" }
-   Copy-Item "<BACKUP_ROOT>\myapp-20261130\main.db" $drill      # 不加 -Force
+   Copy-Item "E:\backup\myapp-20261130\main.db" $drill      # 不加 -Force
    sqlite3 "$drill\main.db" "PRAGMA integrity_check; PRAGMA foreign_key_check;"
    ```
 
@@ -158,7 +158,7 @@ status: draft
    | 差异落在用户操作时间窗内，有业务日志 / 用户确认佐证 | 正常业务写入 | 登记为「已知业务变更」，更新基线后继续 |
    | 无法归因（时间窗重叠、无日志） | 未归因 | 保持「未归因」状态，不擅自清理、不擅自恢复，按 P5 报告 |
 
-   - 隔离守卫必须被**实测命中**过一次（负向验证见「验收标准」），「断言存在」不等于「阻断有效」（参照 ../../case-studies/INDEX.md#case-001）。
+   - 隔离守卫必须被**实测命中**过一次（负向验证见「验收标准」），「断言存在」不等于「阻断有效」（参照 ../../case-studies/case-001-stopbat-false-negative.md）。
    - 结论写入测试报告：「比对无差异」/「差异 + 归因 + 处理记录」，不得省略。
    更多案例见 ../../case-studies/INDEX.md。
 
@@ -173,7 +173,7 @@ status: draft
    | 外部服务 | 只连测试端点或本地 mock；**禁止用正式 API key 调正式服务**（P3/P11） |
    | 日志与临时文件 | 写入临时目录，含凭据的日志按第 8 步脱敏 |
 
-8. **敏感信息保护（备份、日志、证据）**。完整规范见 ../../skills/release-readiness/SKILL.md第 7 步「证据分级与脱敏」：完整恢复备份保留原值，加密并限制访问，禁止对外发送；仅对独立交付副本中的凭据使用占位符，映射表单独受控保存；日志与命令输出在归档前做敏感模式扫描【待实现】；报告不得包含密钥、token 等敏感值（见 ../../../Engineering-Task-Templates/docs/acceptance-spec.md 第 10 节）。**不得为测试脱敏能力使用真实凭据**，一律用预置假值（如 `sk-TEST-0000`）。
+8. **敏感信息保护（备份、日志、证据）**。完整规范见 ../../skills/release-readiness/SKILL.md「证据保护与脱敏」：备份中的凭据以占位符替代，真实值移入受控存储（环境变量 / 凭据管理器）；日志与命令输出在归档前做敏感模式扫描【待实现】；报告不得包含密钥、token 等敏感值（见 ../../docs/acceptance-spec.md 第 10 节）。**不得为测试脱敏能力使用真实凭据**，一律用预置假值（如 `sk-TEST-0000`）。
 
 9. **失败报告与清理（P5）**。失败报告必须含：命令、**退出码**、错误消息、数据是否受影响、下一步。退出码语义不可想当然：
 
@@ -201,7 +201,7 @@ status: draft
 | 差异先归因（测试污染 / 正常业务写入 / 未归因）再处置（P3） | 禁止把所有基线差异一律当污染，也禁止把疑似污染当业务写入放过 |
 | 正式库恢复 / 回滚须用户明确授权并留痕 | 禁止未经授权对正式库执行恢复、回滚、覆盖 |
 | 隔离范围覆盖配置、缓存、用户目录、外部服务（P3/P11） | 禁止用正式 API key 或正式账号跑测试 |
-| 交付副本与日志凭据脱敏后才可存放或引用（P11） | 禁止把含明文凭据的备份 / 日志上传、发送或写进报告 |
+| 备份与日志凭据脱敏后才可存放或引用（P11） | 禁止把含明文凭据的备份 / 日志上传、发送或写进报告 |
 
 ## 验收标准
 
@@ -242,24 +242,49 @@ status: draft
 
 ## 参考资料
 
-- ../../../Engineering-Task-Templates/docs/engineering-principles.md —— 工程原则 P1~P14 定义
-- ../../modules/README.md —— 数据访问相关模块接口
-- ../../../Engineering-Task-Templates/docs/acceptance-spec.md —— 自动验收规范（第 8/9/10 节：L2/L3 与报告脱敏要求）
+- ../../docs/engineering-principles.md —— 工程原则 P1–P18 定义
+- ../../modules/README.md —— V0.41 公共模块接口、命令与边界
+- ../../registry/capabilities.md —— 当前工具及能力索引
+- ../../docs/acceptance-spec.md —— 自动验收规范（第 8/9/10 节：L2/L3 与报告脱敏要求）
 - ../../case-studies/INDEX.md —— 工程案例索引
-- 案例要点：../../case-studies/INDEX.md#case-001（自动化全绿但真实入口停止失败）
-- 案例要点：../../case-studies/INDEX.md#case-002（正式库混入测试数据与只读基线核对）
-- 案例要点：../../case-studies/INDEX.md#case-008（隔离屏障失效模式与备份破坏性参数）
-- 案例要点：../../case-studies/INDEX.md#case-009（证据分级与脱敏边界）
+- 真实案例：../../case-studies/case-001-stopbat-false-negative.md（自动化全绿但真实入口停止失败）
+- 真实案例：../../case-studies/case-002-apm-prod-db-test-data.md（正式库混入测试数据与只读基线核对）
+- 真实案例：../../case-studies/case-008-data-isolation-safety.md（隔离屏障失效模式与备份破坏性参数）
+- 真实案例：../../case-studies/case-009-evidence-redaction.md（证据分级与脱敏边界）
 - https://www.sqlite.org/backup.html 、https://www.sqlite.org/lang_vacuum.html （外部，稳定）
 - https://www.postgresql.org/docs/current/app-pgdump.html （外部，稳定）
 - https://learn.microsoft.com/windows-server/administration/windows-commands/robocopy （外部，稳定）
 
-### 本地公共模块用法
+### 公共模块用法（V0.41 校核）
 
-M06 可登记隔离副本和授权文件的 SHA-256，并对日志副本进行基础脱敏。由调用方保证真实只读和隔离。写入防护、快照和数据库隔离校验仍沿用现有流程。
+`MOD-M06` 提供 `build_manifest`、`verify_manifest(..., detect_extra=True)`、`compare_manifests`、`register_evidence`、`verify_evidence`、`redact`、`compare_samples`：用于本地哈希清单、证据摘要登记／复核与模式化脱敏；不创建数据库备份、不做系统快照、不隔离数据库，也不防有写权限者整体重写。`MOD-M05` 提供 `check_path`；`MOD-M07` 仅只读核验授权。写入防护、原生备份、恢复演练与数据库层只读设置仍按本 Skill 流程由执行者落实。
 
-接口、测试与限制见 [公共模块说明](../../modules/README.md)。
+接口、测试与限制见 [公共模块说明](../../modules/README.md) 与 [能力索引](../../registry/capabilities.md)。
+
+## V0.4 执行契约与工具索引（有限生效）
+
+> 本表承接 AET V0.41 与学校现行规范；数据隔离、备份与恢复的真实有效性仍由实际工具、环境和演练证据决定。
+
+| 契约项 | 本 Skill 的规定 |
+|---|---|
+| 职责与边界 | 规范测试数据隔离、一致性备份、独立目录恢复演练、污染归因与敏感信息保护；不承担生产数据库日常运维、灾备架构设计，不自动安装数据库客户端。写入真实数据的授权与操作责任不因流程文本转移（P3、P5、P11、P15）。 |
+| 输入与输出 | 输入：正式数据位置与配置回落链、测试白名单、备份目标与空间、恢复／回滚授权人、要保护的敏感字段。输出：生效目标守卫结果、测试前后基线与差异归因、备份文件及 SHA-256、独立目录恢复演练的数据库层与业务层核验、脱敏回读结果、失败报告。 |
+| 任务书与授权 | 正式库恢复／回滚、覆盖或清理备份、写正式数据须明确授权人与范围；测试隔离优先，备份不能替代隔离；清理演练副本须先列清单并确认。不得用真实凭据测试脱敏，不得把历史授权或「已备份」当作本次写入许可（P3、P15）。 |
+| 状态分层 | 执行状态按任务实际记录；「备份可用」仅指本次恢复演练双层核验通过的结果，不等于独立验收或发布就绪。本 Skill 不作出验收 `PASS`、行政裁决、成果 `EFFECTIVE` 或关闭；AET `M04` 状态只用于工具内记录；本 Skill 文档随集合 V0.4 有限生效（CONDITIONAL PASS），运行仍 UNVERIFIED。 |
+| AET 现行能力与限制 | 可用 `MOD-M06`：`build_manifest`／`verify_manifest(..., detect_extra=True)`／`compare_manifests`、`register_evidence`／`verify_evidence`、`redact`、`compare_samples`；`MOD-M05` 的 `check_path`；`MOD-M07` 只读授权核验。M06 只做本地摘要、清单与模式脱敏，不创建数据库备份、不做系统快照、不设置数据库权限，不保证识别所有自定义机密格式，也不防有写权限者整体重写。 |
+| 时间、资源与停止 | 备份／恢复须在任务预算与绝对截止内；发现空间不足、数据库锁定、备份不一致、恢复核验失败、疑似污染或归因不清、授权过期即停止，保留原始文件与日志。实际耗时、容量、资源消耗无法确认记 `UNKNOWN`，不以估算冒充（P10、P16）。 |
+| 证据、历史与缺陷 | 测试前记录哈希、mtime、行数、WAL 等基线，测试后先归因再处置；差异不一律判污染，也不把疑似污染当业务写入。恢复演练只在新建临时目录、目标存在即中止；哈希一致只证明核验时点字节一致。历史备份与原件不覆盖；N1／N2 登记延期，污染扩散、恢复失败、备份破坏为 B1／B2（P3、P7、P16、P17）。 |
+| 未知、异常与接管 | 页面损坏、锁超时、备份工具不可用、恢复后业务不变量不符或写入来源不明时停止受影响操作，报告命令、退出码、错误与数据影响面；人工接管须核对最新基线、备份校验值、未决写入与恢复授权，禁止在原因不明时反复回滚。 |
+| 与其他 Skill 衔接 | 为 `software-acceptance` 提供隔离与基线证据，为 `release-readiness` 提供可恢复备份与回滚依据；若备份需停止应用，请求 `local-app-lifecycle` 在单独授权下执行启停，完成后再继续备份，不自动互相调用。 |
+| 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实数据库备份恢复演练、真实客户端加载与权限层阻断 **UNVERIFIED**。 |
 
 ## 变更记录
 
-- 2026-12-15 公开整理：调整引用与示例，保留 V0.2.1 草案及全部验收门槛。仅在授权测试副本中演练；命令中的尖括号须替换为已核对的测试值。技术边界不足时停止对应动作并记录原因。
+- 2026-11-29 V0.1 骨架初稿（子代理 A）。
+- 2026-11-30 V0.2 内容迭代：新增正式库基线与污染检查流程、凭据脱敏（备份与日志）、权限最小化隔离、「断言必须实测命中」纪律、case-001 引用（子代理 A）。
+- 2026-11-30 案例回填：参考资料补充 case-002 引用（主代理整合）。
+- 2026-11-30 V0.2.1 R09 整改：删除 `assert "test" in DATABASE_URL` 安全示例；改为白名单 + `resolve(strict=True)` + `samefile` + 显式退出码守卫，覆盖配置回落、符号链接、硬链接、短名别名；移除 `robocopy /MIR`，改用非破坏性复制并明确 0~7 退出码语义；活跃库改用原生一致性备份并处理 WAL/SHM；恢复演练固定独立临时目录且禁止覆盖；污染检查增加「业务写入 vs 测试污染 vs 未归因」三分类；完整性双层验证；正式库恢复需授权；隔离范围扩展至配置、缓存、用户目录、外部服务（数据安全与证据保护子代理）。
+- 2026-12-20 V0.3.0 候选更新（XUT-AET-V03-R1，SKILL-06）：版本标注 0.3.0；新增「V0.3 工具与能力索引关联」，登记可调用模块/CLI、实际边界与未验证状态；正文流程与安全边界沿用 V0.2.1，未冒充实测。
+- 2026-12-21 V0.4.0 候选更新（XUT-AET-SKILL-01，集合 V0.4）：版本升 0.4.0；按 AET V0.41 与学校现行规范新增「V0.4 执行契约与工具索引」，校准职责、输入输出、任务书授权、状态分层、工具能力限制、时间预算停止、证据历史、缺陷延期与接管条件；旧版 0.3.2 只读归档，候选未验收、NOT_EFFECTIVE。
+- 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
+- 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。

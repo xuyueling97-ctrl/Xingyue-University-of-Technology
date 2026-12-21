@@ -1,9 +1,8 @@
 # 检查点记录（Checkpoint）
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
-> 使用说明：本模板落实 P12 逐步落盘——**每完成一个独立工作步骤，立即复制本模板到
-> 检查点目录（建议 `<项目根>/checkpoints/`）填写并落盘，然后再开始下一步**。
+> 使用说明：本模板落实 P12。阶段切换或高风险操作前后更新现有检查点，建议位置 `<项目根>/checkpoints/`。
 > 五条硬纪律：①「落盘 ≠ git 提交 ≠ 推送远程 ≠ 任务完成」，只要求成果已写入磁盘；
 > ②每条记录的状态只能取自第 1 节五态之一，禁止自造「已完成」等无定义词（V02-37/46）；
 > ③检查点与重要文件用原子写入（临时文件 + fsync + rename）并在第 8 节登记哈希；
@@ -15,7 +14,7 @@
 - 检查点编号：<如 CP-<日期>-<序号>，如 CP-20261130-03>
 - 记录时间：<YYYY-MM-DD HH:MM 时区>
 - 记录人：<姓名 / 代理标识>
-- 所属任务：<如 V0.2.1 整改 R07（子代理 <标识>）>
+- 所属任务：<如 V0.3.2 FIX-02（子代理 <标识>）>
 - 任务 ID：<任务书编号，跨会话唯一；无则写「无」>
 - 写入白名单：<本次任务允许修改的文件 / 目录；白名单外一律不碰（P14）>
 - 检查点状态：<五态之一，取值见第 1 节>
@@ -57,7 +56,7 @@
 > 若下一步会写入白名单外文件，先停下申请授权（P14）。
 
 1. <第一步，如：改写 templates/handoff-note-template.md 第 0 节>
-2. <第二步，如：python -B verification/check_public.py 确认公开版版本检查结果>
+2. <第二步，如：python verification/check_toolkit.py 确认 C11/C12 通过>
 
 ## 5. 阻塞与原因（无阻塞写「无」）
 
@@ -77,7 +76,7 @@
 # 1) 校验本检查点未被截断、哈希一致（命令见第 8 节）
 # 2) 读本检查点第 1 / 2 / 4 节：<本文件绝对路径>
 # 3) <按第 4 节「下一步」继续，如：编辑 <目标文件路径>>
-# 4) <验证，如：python -B verification/check_public.py>
+# 4) <验证，如：python verification/check_toolkit.py>
 ```
 
 ## 7. 重要文件修改前的恢复依据（无则写「无」）
@@ -153,7 +152,7 @@ def sha256(path) -> str:
 | 差异点 | 规则 | 本次核对 |
 |---|---|---|
 | 路径分隔符 | 文档内统一写 `/`；Windows 反斜杠仅在命令中按平台给出 | <已核对 / 不涉及> |
-| 盘符与根 | Windows 有盘符（`<数据卷>`），类 Unix 从 `/` 起；绝对路径不可跨平台照抄 | <已核对 / 不涉及> |
+| 盘符与根 | Windows 有盘符（`D:\`），类 Unix 从 `/` 起；绝对路径不可跨平台照抄 | <已核对 / 不涉及> |
 | 大小写 | Windows 大小写不敏感、Linux 敏感；引用文件名逐字符核对 | <已核对 / 不涉及> |
 | 换行符 | Windows CRLF、类 Unix LF；脚本入库前统一（`.gitattributes`） | <已核对 / 不涉及> |
 | 时间与时区 | 记录时间必须带时区；跨时区交接换算后再比较先后 | <已核对 / 不涉及> |
@@ -163,18 +162,18 @@ def sha256(path) -> str:
 > 使用时整体替换本节示例值；归档前删除本节与各提示行。
 
 - 检查点编号：CP-20261130-03；时间：2026-11-30 02:10（UTC+8）；记录人：<子代理 C>
-- 任务 ID：V0.2.1-R07；白名单：`templates/checkpoint-template.md`
+- 任务 ID：V0.3.2-R07；白名单：`templates/checkpoint-template.md`
 - 当前步骤：改写检查点模板第 8 节（已落盘，示例节未补）；状态：已落盘
 - 已完成：五态定义表落盘（`templates/checkpoint-template.md`，sha256 前 12 位 `a1b2c3d4e5f6`）
-- 下一步：1) 补齐示例节；2) `python -B verification/check_public.py`
+- 下一步：1) 补齐示例节；2) `python verification/check_toolkit.py`
 - 阻塞：无；并发冲突：无；过期：否；Git：可用（不适用本节）
 - 恢复依据：改写前已摘录原第 3~7 节（见第 7 节）
 
 ## 12. 关联原则与文档
 
-- P12 逐步落盘（定义见 [工程规范](../../Engineering-Task-Templates/docs/engineering-principles.md)）——本模板的单步落地载体
+- P12 按风险落盘（定义见 [../docs/engineering-principles.md](../docs/engineering-principles.md)）——本模板的关键节点记录
 - P10 / P5——断点恢复路径与阻塞三段式报告
-- [../skills/project-handoff/SKILL.md](../skills/project-handoff/SKILL.md)——执行流程第 1 步（逐步落盘与原子写入）、第 6~7 步（仅凭磁盘恢复）
+- [../skills/project-handoff/SKILL.md](../skills/project-handoff/SKILL.md)——执行流程第 1 步（按风险落盘与原子写入）、第 6~7 步（仅凭磁盘恢复）
 - 配套模板：[handoff-note-template.md](handoff-note-template.md)（「上次检查点」字段引用本模板）、
   [phase-report-template.md](phase-report-template.md)（阶段报告中汇总各检查点）
 

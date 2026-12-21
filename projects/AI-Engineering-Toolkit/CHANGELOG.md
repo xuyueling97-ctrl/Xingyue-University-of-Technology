@@ -1,9 +1,15 @@
-# 2026-12-15 · Limited public edition
+# 版本记录
 
-- 七项 Skill 继续使用独立 V0.2.1 draft 版本。保留安全边界与验收分层，将内部资料引用改为通用核对规则、公开模块和相邻规范。示例路径参数化。
-- 六个公共模块沿用 V0.2.3 工作区实现，修正包说明的旧版本号。新增离线示例。保留九份独有模板，既有任务书规范与八类任务书不重复维护。
-- check_public.py 从原骨架检查器适配。C1、C4 检查本次公开结构，C7、C10 使用相邻规范，C8 核对公开案例要点。结果不能替代原工具包的 104 项历史检查、人工语义评审或真实执行验收。
+## V0.41（0.4.1）· 2026-12-21 · 有限公开版更新
 
-The draft status and original acceptance gates remain unchanged. Public checks cover only this distribution and its sibling references.
+- 依据 J-CLOSE-01—06 批准为校内 EFFECTIVE（限按已验证能力使用）；独立验收 CONDITIONAL PASS；CLOSED_WITH_LIMITATIONS。
+- 新增 M07 `authorization.py` 只读授权核验与 `execution_entry.py`；更新 M01—M06。
+- 七项 Skills 更新至 V0.4（内部 0.4.0），slug 不变，`status: draft`；真实客户端加载与运行 UNVERIFIED。
+- 新增能力索引公开子集（19 条）、公开验证脚本 `verification/verify_public.py`、重建 `skills/skill-index.json`。
+- 任务书规范与模板 V2.0 统一迁至 `../Engineering-Task-Templates/` 单一公开源。
+- 保留全部历史义务与失败记录：FT14 BLOCKED、AT19 限定通过、candidate-run 仅隔离测试、17+24+32 项义务。
+- 许可分层：V0.41 新文件 PolyForm Noncommercial 1.0.0（代码/Skills）与 CC BY-NC 4.0（文档/模板）；历史 V0.2.3 的 MIT / CC BY 4.0 不撤销。
 
-- 数据保护流程与发布流程统一备份规则：完整恢复备份不改写，交付副本必须脱敏。修正 PowerShell 文档所属模块。
+## V0.2.3 有限公开版 · 2026-12-15
+
+- 历史公开快照（Skills 0.2.1 草案，6 模块）；保留于 Git 历史，按原 MIT / CC BY 4.0 许可继续有效。

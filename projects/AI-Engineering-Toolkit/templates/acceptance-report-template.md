@@ -1,17 +1,17 @@
 # 验收报告
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
-> 使用说明：本模板配合 ../../Engineering-Task-Templates/docs/acceptance-spec.md 使用，逐节填写、不得删节；
+> 使用说明：本模板配合 docs/acceptance-spec.md 使用，逐节填写、不得删节；
 > 填写完成后删除各节的「填写提示」行。
 > 单项判定取六态之一（通过 / 失败 / 未验证 / 不适用 / 阻塞 / 有条件通过），
 > 整体结论取三态之一（通过 / 有条件通过 / 不通过）；未验证的项不得标「通过」（P7）。
 
-- 报告编号：<建议格式 AR-<版本>-<序号>，如 AR-V0.2.1-01>
+- 报告编号：<建议格式 AR-<版本>-<序号>，如 AR-V0.3.2-01>
 - 验收对象：<模块 / Skill / 发布物名称与版本>
 - 验收体系与等级：<二选一填写>
-  - 本工具包自身：L0 / L1 / L2 / L3（定义见 ../../Engineering-Task-Templates/docs/acceptance-spec.md 第 2 节）
-  - 普通软件项目：L-A / L-B / L-C / L-D（定义见 ../skills/software-acceptance/SKILL.md 验收标准）
+  - 本工具包自身：L0 / L1 / L2 / L3（定义见 docs/acceptance-spec.md 第 2 节）
+  - 普通软件项目：L-A / L-B / L-C / L-D（定义见 skills/software-acceptance/SKILL.md 第 2 节）
 - 声明范围（结论边界）：<平台 / 供应商 / 设备 / 数据源 / 启动入口清单；结论不得超出本行范围>
 - 必测项清单：<列出本次开测前定下的必测项编号；必测项跳过则该层不得判「通过」>
 - 验收日期：____ 年 __ 月 __ 日
@@ -24,7 +24,7 @@
 |---|---|
 | 操作系统与版本 | <如 Windows 11 x64, 内核版本> |
 | Shell 与命令平台 | <PowerShell 7.x / Windows PowerShell 5.1 / Git Bash；与第 2 节命令一一对应> |
-| 测试工具与版本 | <如 verification/examples.py（纯标准库）/ pytest x.y.z；报告中不得混用> |
+| 测试工具与版本 | <如 python -B -m unittest（纯标准库）/ pytest x.y.z；报告中不得混用> |
 | Python 及关键工具版本 | <如 Python 3.11.9；git x.y.z> |
 | 供应商环境 | 真实供应商 / 模拟（模拟结果不得充当真实测试证据，P6） |
 | 数据与库 | 正式库 / 隔离副本 / tempfile（P3：测试必须指向隔离目标并回读确认；备份不能代替隔离） |
@@ -34,12 +34,12 @@
 ## 1A. 证据绑定与脱敏（P7 / P11）
 
 > 填写提示：四要素缺任一项，相关结论只能记「未验证」；本表须与证据包清单首部一致。
-> 脱敏规则见 ../../Engineering-Task-Templates/docs/acceptance-spec.md 第 9 节（占位符 + 覆盖对象），本报告正文一律不得出现真实凭据。
+> 脱敏规则见 docs/acceptance-spec.md 第 9 节（占位符 + 覆盖对象），本报告正文一律不得出现真实凭据。
 
 | 绑定项 | 值 |
 |---|---|
 | 代码版本 | <冻结 tag / commit 短哈希；无 Git 场景填冻结清单哈希> |
-| 构建产物哈希 | <SHA256；如 dist/app-0.2.1.zip 的 64 位十六进制> |
+| 构建产物哈希 | <SHA256；如 dist/app-0.3.2.zip 的 64 位十六进制> |
 | 运行环境 | <OS 版本；Python / Node 版本；依赖锁文件哈希> |
 | 验证时间 | <开始 YYYY-MM-DD HH:MM 时区 ～ 结束 …> |
 
@@ -57,7 +57,7 @@
 
 | # | 步骤 | 命令 / 操作 | 平台 | 对应检查项 | 是否必测 |
 |---|---|---|---|---|---|
-| 1 | <如：运行骨架自检> | `python -B verification/check_public.py` | PowerShell | L0 | 是 |
+| 1 | <如：运行骨架自检> | `python verification/check_toolkit.py` | PowerShell | L0 | 是 |
 | 2 | | | | | |
 | 3 | | | | | |
 
@@ -97,7 +97,8 @@
   - L-C（人工验收）：<同上>
   - L-D（正式发布）：<由 release-readiness 判定，此处只写「待转发布检查」>
 - 自动化结果摘要：<如 SUMMARY: PASS=60 FAIL=0 WARN=0 SKIP=2（如适用；跳过不得计入通过）>
-- 证据包位置（L3）：<路径，未到 L3 写「无」>
+- 证据包位置：<各已测等级的原始输出路径>
+- L3 真实客户端联动：<现场证据或 UNVERIFIED>
 
 ## 4. 异常与原因（P5 三段式；无异常写「无」）
 
@@ -112,12 +113,12 @@
 
 ## 5. 后续操作
 
-> 填写提示：普通已知问题登记 docs/limitations.md；需用户裁决的事项登记 docs/decisions.md（DEC-xx）。
+> 填写提示：普通已知问题登记 docs/known-issues.md；需用户裁决的事项登记 docs/pending-confirmations.md（DEC-xx）。
 > 两者不得混写：普通问题可由执行方按既定办法处理，决策项未裁决前不得自行默认放行。
 
 | # | 事项 | 类型（普通已知问题 / 决策项） | 负责人 | 期限 | 登记位置 |
 |---|---|---|---|---|---|
-| 1 | | | | | docs/limitations.md#<条目> 或 docs/decisions.md#<DEC-xx> |
+| 1 | | | | | docs/known-issues.md#<条目> 或 docs/pending-confirmations.md#<DEC-xx> |
 
 ## 6. 结论（三态，勾选其一；结论不得超出第 1 节声明范围）
 

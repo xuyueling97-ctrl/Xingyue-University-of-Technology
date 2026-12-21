@@ -5,8 +5,8 @@ name: skill-template
 # description: 必填。一句话说明本 Skill 解决什么问题、何时触发（不超过 200 字符）。
 #   用于客户端 Skill 列表展示与自动触发匹配，不写营销话术。
 description: 模板占位：请替换为真实描述——本 Skill 解决什么问题 + 什么情况下触发
-# version: 必填。当前 Skill 草案批次为 0.2.1，独立于工具箱版本。晋升与回退规则见 docs/skill-authoring-spec.md。
-version: 0.2.1
+# version: 必填。当前 Skill 草案批次为 0.3.2，独立于工具箱版本。晋升与回退规则见 docs/skill-authoring-spec.md。
+version: 0.3.2
 # status: 必填。只能取以下四种之一：
 #   draft      = 草案：内容未经评审、未经验证
 #   review     = 待评审：作者已按规范自检完毕，等待人工评审
@@ -16,12 +16,12 @@ version: 0.2.1
 status: draft
 ---
 
-状态：草案（Skill V0.2.1），未经验收，不得用于生产
+状态：草案（Skill V0.3.2），未经验收，不得用于生产
 
 <!-- 状态声明：上面这一行必须始终是正文第一行（逐字模板）；状态晋升时同步替换措辞，
      但「未经验收，不得用于生产」的语义在 production 之前必须保留。 -->
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
 <!-- 模板版本行（C12）：本骨架既是模板也是 Skill 示例，须同时满足 C11（版本/横幅）
      与 C12（模板版本行）；修改本文件须同步 docs/skill-authoring-spec.md。 -->
@@ -60,7 +60,7 @@ status: draft
 
 ## 验收标准
 
-<!-- V0.2.1 起必须用四层标题（L-A~L-D，逐字），下层未过不得进上层；
+<!-- V0.3.2 起必须用四层标题（L-A~L-D，逐字），下层未过不得进上层；
      任何必测项跳过不得宣称该层「全部通过」。 -->
 
 ### L-A 自动化测试通过
@@ -78,9 +78,9 @@ status: draft
 ## 参考资料
 
 <!-- 仓库内文档使用相对路径（以 skills/<slug>/SKILL.md 为基准需 ../../）：
-     - ../../../Engineering-Task-Templates/docs/engineering-principles.md
-     - ../../modules/README.md
-     - ../../../Engineering-Task-Templates/docs/acceptance-spec.md
+     - ../../docs/engineering-principles.md
+     - ../../docs/module-interface-plan.md
+     - ../../docs/acceptance-spec.md
      - ../../case-studies/INDEX.md
      目标不存在时保留路径并标注（待补充），不得删引用或提前建空文件。 -->
 

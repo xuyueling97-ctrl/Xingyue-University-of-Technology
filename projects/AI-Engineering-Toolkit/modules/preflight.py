@@ -7,7 +7,9 @@ from math import isfinite
 from operator import eq, ge, gt, le, lt, ne
 from pathlib import Path
 import os
+import shutil
 import stat
+import sys
 
 from .environment import _check_path_syntax
 
@@ -204,6 +206,100 @@ def _check_inputs(inputs, root, root_alias, grants, structure, readiness):
             readiness.append(f"input_unavailable:{source_path}")
 
 
+def _check_target(task, root, root_alias, structure, readiness):
+    """Optional task-level output target: must stay inside the workspace root.
+
+    A not-yet-existing target is accepted when its nearest existing ancestor is a
+    directory inside the root; escape, links outside the root and file parents
+    are reported instead of being created or probed further.
+    """
+    if "target" not in task:
+        return
+    target = task.get("target")
+    if not _text(target):
+        structure.append("invalid_target")
+        return
+    path = Path(target)
+    try:
+        if path.anchor and not path.is_absolute():
+            raise ValueError("ambiguous_input_path")
+        resolved, exists = _real_path(root / path, roots=(root, root_alias))
+        if resolved.parts[:len(root.parts)] != root.parts:
+            raise _PathOutsideRoot()
+        if exists and not resolved.is_dir() and not resolved.is_file():
+            raise ValueError("unsupported_target")
+        if not exists and not resolved.parent.is_dir():
+            raise NotADirectoryError()
+    except _PathOutsideRoot:
+        readiness.append(f"target_outside_root:{target}")
+    except (OSError, RuntimeError, ValueError):
+        readiness.append(f"target_parent_unavailable:{target}")
+
+
+def _authorization_layer(document, now_epoch):
+    """Separate layer: does the document declare an effective authorization?"""
+    declared = document.get("authorization")
+    if declared is None:
+        return {"status": "UNVERIFIED", "reasons": ["authorization_not_declared"], "reference": None}
+    if not isinstance(declared, dict):
+        return {"status": "BLOCKED", "reasons": ["invalid_authorization"], "reference": None}
+    status = declared.get("status")
+    reference = declared.get("reference") if _text(declared.get("reference")) else None
+    reasons = []
+    if not _text(status):
+        reasons.append("authorization_status_missing")
+    elif str(status).strip().upper() not in ("EFFECTIVE", "APPROVED", "AUTHORIZED"):
+        reasons.append("authorization_not_effective:" + str(status).strip())
+    expires = declared.get("expires_at")
+    if "expires_at" in declared:
+        if not _number(expires):
+            reasons.append("invalid_authorization_expiry")
+        elif not _number(now_epoch) or now_epoch >= expires:
+            reasons.append("authorization_expired")
+    return {"status": "BLOCKED" if reasons else "PASS", "reasons": reasons, "reference": reference}
+
+
+def _version_tuple(text):
+    if not _text(text):
+        raise ValueError("invalid version")
+    parts = text.strip().split(".")
+    if not 1 <= len(parts) <= 3 or not all(part.isdigit() for part in parts):
+        raise ValueError("invalid version")
+    numbers = [int(part) for part in parts]
+    while len(numbers) < 3:
+        numbers.append(0)
+    return tuple(numbers)
+
+
+def _environment_layer(document):
+    """Separate layer: declared runtime prerequisites (Python minimum, tools)."""
+    declared = document.get("environment")
+    if declared is None:
+        return {"status": "UNVERIFIED", "reasons": ["environment_not_declared"], "checked": []}
+    if not isinstance(declared, dict):
+        return {"status": "BLOCKED", "reasons": ["invalid_environment"], "checked": []}
+    reasons, checked = [], []
+    minimum = declared.get("python_min")
+    if minimum is not None:
+        try:
+            required = _version_tuple(minimum)
+        except ValueError:
+            reasons.append("invalid_python_min")
+        else:
+            checked.append("python")
+            if sys.version_info[:3] < required:
+                reasons.append("python_below_minimum")
+    tools = declared.get("tools", [])
+    if not isinstance(tools, list) or not all(_text(tool) for tool in tools):
+        reasons.append("invalid_environment_tools")
+    else:
+        for tool in tools:
+            checked.append("tool:" + tool)
+            if shutil.which(tool) is None:
+                reasons.append("tool_unavailable:" + tool)
+    return {"status": "BLOCKED" if reasons else "PASS", "reasons": reasons, "checked": checked}
+
+
 def _mark_cycles(graph, issues):
     remaining = dict(graph)
     while remaining:
@@ -245,7 +341,7 @@ def _compliance(task, level, structural_issues):
             blocked.append("budget_empty")
         if level is None:
             unverified.append("task_level_unspecified")
-        elif level not in TASK_LEVELS:
+        elif not isinstance(level, str) or level not in TASK_LEVELS:
             blocked.append("invalid_task_level")
         if permissions:
             for key in ("allow", "deny"):
@@ -261,6 +357,10 @@ def _compliance(task, level, structural_issues):
                 if "deny" not in permissions:
                     unverified.append("permission_exclusions_unverified")
         if budget and level in ("T3", "T4"):
+            if "absolute_deadline_epoch" in budget:
+                deadline = budget.get("absolute_deadline_epoch")
+                if not _number(deadline) or deadline <= 0:
+                    blocked.append("invalid_budget_limit:absolute_deadline_epoch")
             duration, closing = budget.get("duration_minutes"), budget.get("closing_minutes")
             for key, value in (("duration_minutes", duration), ("closing_minutes", closing)):
                 if value is None or value == "UNKNOWN":
@@ -273,7 +373,7 @@ def _compliance(task, level, structural_issues):
             unverified.append("independent_acceptance_plan_unverified")
     return {
         "status": "BLOCKED" if blocked else "UNVERIFIED" if unverified else "PASS",
-        "scope": "minimum_static_rules", "level": level if level in TASK_LEVELS else None,
+        "scope": "minimum_static_rules", "level": level if isinstance(level, str) and level in TASK_LEVELS else None,
         "reasons": [*blocked, *unverified],
     }
 
@@ -282,8 +382,14 @@ def _layer(reasons, *, otherwise="PASS"):
     return {"status": "BLOCKED" if reasons else otherwise, "reasons": reasons}
 
 
-def preflight(document, *, root, facts=None, external_inputs=None, emit=None):
+def preflight(document, *, root, facts=None, external_inputs=None, emit=None, now_epoch=None):
     """Return static checks and separately report the limits of runtime admission."""
+    if isinstance(document, dict) and document.get("schema_version") == "2.0":
+        try:
+            validate_v2(document, root=root)
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError, OSError) as exc:
+            return {"ok": False, "errors": [str(exc)], "tasks": {}, "eligible": [], "ready": []}
+        document = dict(document, schema_version="1.0")
     if (not isinstance(document, dict) or document.get("schema_version") != "1.0"
             or not isinstance(document.get("tasks"), list) or not document["tasks"]):
         return {"ok": False, "errors": ["invalid_taskbook"], "tasks": {}, "eligible": [], "ready": []}
@@ -337,6 +443,12 @@ def preflight(document, *, root, facts=None, external_inputs=None, emit=None):
         else:
             readiness[task_id].extend(f"precondition_unmet:{key}" for key in conditions if facts.get(key) is not True)
         _check_inputs(task["inputs"], root, root_alias, grants.get(task_id, ()), issues, readiness[task_id])
+        _check_target(task, root, root_alias, issues, readiness[task_id])
+        stop_conditions = task.get("stop_conditions")
+        if stop_conditions is not None and (
+                not isinstance(stop_conditions, list) or not stop_conditions
+                or not all(map(_text, stop_conditions))):
+            issues.append("invalid_stop_conditions")
         issues.extend(_conflicts(task["constraints"]))
 
     _mark_cycles(graph, structure)
@@ -346,9 +458,25 @@ def preflight(document, *, root, facts=None, external_inputs=None, emit=None):
     _propagate(graph, legacy)
     compliance = {task_id: _compliance(task, task.get("task_level", document.get("task_level")),
                                        structure[task_id]) for task_id, task in tasks.items()}
+    if now_epoch is None:
+        import time
+        now_epoch = time.time()
+    authorization = _authorization_layer(document, now_epoch)
+    environment = _environment_layer(document)
     for task_id, layer in compliance.items():
+        budget = tasks[task_id].get("budget")
+        if isinstance(budget, dict):
+            end = budget.get("absolute_deadline_epoch", budget.get("deadline_epoch"))
+            if ("absolute_deadline_epoch" in budget or "deadline_epoch" in budget) and (
+                    not _number(end) or not _number(now_epoch) or now_epoch >= end
+                    or budget.get("deadline_epoch", end) != end):
+                admission[task_id].append("deadline_invalid_or_passed")
         if layer["status"] == "BLOCKED":
             admission[task_id].append("compliance_blocked")
+        if authorization["status"] == "BLOCKED":
+            admission[task_id].append("authorization_blocked")
+        if environment["status"] == "BLOCKED":
+            admission[task_id].append("environment_blocked")
     _propagate(graph, admission)
 
     verdicts = {}
@@ -362,6 +490,7 @@ def preflight(document, *, root, facts=None, external_inputs=None, emit=None):
         verdict = {
             **_layer(reasons), "dependencies": graph[task_id], "structure": _layer(structure[task_id]),
             "compliance": compliance[task_id], "runtime_admission": runtime,
+            "authorization": authorization, "environment": environment,
         }
         verdicts[task_id] = verdict
         if emit:
@@ -374,3 +503,163 @@ def preflight(document, *, root, facts=None, external_inputs=None, emit=None):
         "errors": errors, "tasks": verdicts, "eligible": eligible,
         "ready": [task_id for task_id in eligible if not graph[task_id]],
     }
+
+
+def _schema_check(value, rule, field="$"):
+    """Evaluate only the vocabulary used in the shipped contract. Fail closed on extensions."""
+    supported = {"$schema","type","enum","const","required","properties","items","minItems","maxItems",
+                 "minimum","exclusiveMinimum","minLength","allOf","if","then"}
+    if not isinstance(rule, dict) or set(rule) - supported:
+        raise ValueError("unsupported_schema:" + field)
+    def check(ok):
+        if not ok:
+            raise ValueError("schema:" + field)
+    if "type" in rule:
+        types = rule["type"]
+        kinds = {"string": isinstance(value,str), "number": _number(value), "boolean": type(value) is bool,
+                 "object": isinstance(value,dict), "array": isinstance(value,list)}
+        check(any(kinds[t] for t in (types if isinstance(types,list) else [types])))
+    if "const" in rule:
+        check(type(value) is type(rule["const"]) and value == rule["const"])
+    if "enum" in rule:
+        check(value in rule["enum"])
+    if isinstance(value,dict):
+        for key in rule.get("required",[]):
+            if key not in value:
+                raise ValueError("missing:" + field + "." + key)
+        for key, child in rule.get("properties",{}).items():
+            if key in value:
+                _schema_check(value[key], child, field+"."+key)
+    if isinstance(value,list):
+        check(rule.get("minItems",0) <= len(value) <= rule.get("maxItems",len(value)))
+        if "items" in rule:
+            for i, child in enumerate(value):
+                _schema_check(child, rule["items"], f"{field}[{i}]")
+    if isinstance(value,str):
+        check(len(value) >= rule.get("minLength",0))
+    if _number(value):
+        if "minimum" in rule:
+            check(value >= rule["minimum"])
+        if "exclusiveMinimum" in rule:
+            check(value > rule["exclusiveMinimum"])
+    for clause in rule.get("allOf",[]):
+        _schema_check(value, clause, field)
+    if "if" in rule:
+        if set(rule) != {"if","then"} or set(rule["if"]) != {"properties"}:
+            raise ValueError("unsupported_conditional")
+        conditions = rule["if"]["properties"]
+        if any(set(v) != {"enum"} for v in conditions.values()):
+            raise ValueError("unsupported_condition")
+        if all(key not in value or value[key] in sub["enum"] for key,sub in conditions.items()):
+            _schema_check(value, rule["then"], field)
+
+
+def _contract(document):
+    import json
+    from hashlib import sha256
+    raw = (Path(__file__).resolve().parents[1] / "Taskbook-Templates/taskbook.schema.json").read_bytes()
+    if sha256(raw).hexdigest() != "867808c76f819d790d6c3842679bcdf31684bd37fb90d3b650d95712fab55d84":
+        raise ValueError("schema_changed")
+    _schema_check(document, json.loads(raw))
+    task = document["tasks"][0]
+    level = task["task_level"]
+    if document.get("task_level", level) != level:
+        raise ValueError("level_conflict")
+    prior = task.get("original_level", level)
+    if prior not in TASK_LEVELS:
+        raise ValueError("original_level_unknown")
+    if prior > level:
+        change = task.get("risk_change")
+        if not isinstance(change, dict) or change.get("from") != prior or change.get("to") != level or not all(
+                _text(change.get(k)) for k in ("reason","evidence","approval_ref")):
+            raise ValueError("downgrade_unapproved")
+    if level in ("T3","T4") and not all(_text(task.get(k)) for k in ("ownership","conflict_policy")):
+        raise ValueError("responsibility_missing")
+    if task.get("budget",{}).get("deadline_epoch") is not None and (
+            task["budget"].get("absolute_deadline_epoch",task["budget"]["deadline_epoch"]) != task["budget"]["deadline_epoch"]):
+        raise ValueError("conflicting_deadlines")
+
+
+def instantiate_v2(template, document, *, root):
+    """Validate a filled instance without silently dropping extension or specialist fields."""
+    from copy import deepcopy
+    if template.get("kind") != "template" or template.get("template_version") != "2.0":
+        raise ValueError("template_version")
+    result = deepcopy(document)
+    task = validate_v2(result, root=root)
+    level = task["task_level"]
+    if level not in template["task_level"]:
+        raise ValueError("unsupported_template_level")
+    for group in ("required_variables","optional_variables"):
+        for field in template[group]:
+            key = field["name"]
+            if group == "required_variables" or level in field.get("required_for",[]):
+                value = task.get(key)
+                expected = {"list":list,"string":str,"object":dict}[field["type"]]
+                if not isinstance(value,expected) or (expected is str and not _text(value)):
+                    raise ValueError("template_field:" + key)
+    return result
+
+
+def validate_v2(document, *, root):
+    """Strict v2 instance validation. V1 remains available through static preflight only."""
+    _contract(document)
+    if document.get("schema_version") != "2.0" or document.get("kind") != "instance":
+        raise ValueError("v2_instance_required")
+    if document.get("authorization", {}).get("status") != "EXTERNAL_REQUIRED":
+        raise ValueError("embedded_grant_forbidden")
+    if not document.get("environment", {}).get("python_min"):
+        raise ValueError("environment_required")
+    if len(document["tasks"]) != 1:
+        raise ValueError("single_task_required")
+    task = document["tasks"][0]
+    level = task["task_level"]
+    if level not in TASK_LEVELS or task.get("dependencies") != []:
+        raise ValueError("unsupported_level_or_dependencies")
+    if not _text(task["permissions"].get("owner")) or not task["permissions"].get("allow"):
+        raise ValueError("owner_and_scope_required")
+    if not isinstance(task["permissions"].get("deny"), list):
+        raise ValueError("deny_required")
+    budget = task["budget"]
+    duration, closing = budget["duration_minutes"], budget["closing_minutes"]
+    if not (_number(duration) and _number(closing) and 0 <= closing < duration):
+        raise ValueError("invalid_budget")
+    for meter in ("tokens", "cost_usd"):
+        value = budget.get(meter, "UNKNOWN")
+        if value != "UNKNOWN" and (not _number(value) or value < 0):
+            raise ValueError("invalid_resource_limit")
+    for key in ("absolute_deadline_epoch", "deadline_epoch"):
+        if key in budget and (not _number(budget[key]) or budget[key] <= 0):
+            raise ValueError("bad_deadline")
+    if level != "T1" and not task.get("stop_conditions"):
+        raise ValueError("stop_conditions_required")
+    if level in ("T3", "T4") and not task.get("evidence"):
+        raise ValueError("evidence_required")
+    if "evidence" in task and (not isinstance(task["evidence"], list) or not all(map(_text, task["evidence"]))):
+        raise ValueError("invalid_evidence")
+    if level == "T4" and not _text(task.get("independence")):
+        raise ValueError("independence_required")
+    legacy = dict(document, schema_version="1.0")
+    report = preflight(legacy, root=root)
+    item = report["tasks"][task["task_id"]]
+    if report["errors"] or any(item[k]["status"] != "PASS" for k in ("structure", "compliance", "environment")):
+        raise ValueError("static_checks_failed")
+    return task
+
+
+def bound_preflight(document, *, root, binding, now):
+    """Check a transient view only after validating the external record and action."""
+    task = validate_v2(document, root=root)
+    if document.get("simulation_only") is not False:
+        raise ValueError("simulation_or_unknown")
+    view = dict(document, schema_version="1.0", authorization={
+        "status": "AUTHORIZED", "reference": binding["authorization_ref"],
+        "expires_at": binding["deadline"]})
+    report = preflight(view, root=root, facts={"G1_effective": True,
+                        "absolute_deadline_bound": True}, now_epoch=now)
+    item = report["tasks"][task["task_id"]]
+    if not report["ok"] or item["runtime_admission"]["status"] == "BLOCKED":
+        raise ValueError("M01:" + str(item["reasons"] + item["runtime_admission"]["reasons"]))
+    if any(item[k]["status"] != "PASS" for k in ("structure", "compliance", "authorization", "environment")):
+        raise ValueError("unknown_layer")
+    return item

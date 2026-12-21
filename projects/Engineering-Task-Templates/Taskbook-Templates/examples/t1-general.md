@@ -2,16 +2,16 @@
 
 范围仅为隔离副本中的标题。 使用模板 TB-01。
 
-以下为完整任务数据，JSON 可直接用于预检。
+V2.0 演练。静态契约应通过，正式运行应拒绝。
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "tasks": [
     {
       "task_id": "T1-01",
       "objective": "将隔离说明副本的主标题统一为“运行说明”。",
-      "baseline": "虚构任务，工作根为工具包项目根，样本取自模板库 V1.0。",
+      "baseline": "虚构任务，工作根为工具包项目根，样本取自模板库 V2.0。",
       "inputs": [
         {
           "path": "Taskbook-Templates/README.md",
@@ -53,8 +53,17 @@
         "落盘已核对输入、状态和待测项。",
         "新会话回读检查点及输出后恢复待测项。"
       ],
-      "boundary": "授权范围仅包含隔离副本中的一个标题。"
+      "boundary": "授权范围仅包含隔离副本中的一个标题。",
+      "task_level": "T1"
     }
-  ]
+  ],
+  "kind": "instance",
+  "simulation_only": true,
+  "authorization": {
+    "status": "EXTERNAL_REQUIRED"
+  },
+  "environment": {
+    "python_min": "3.10"
+  }
 }
 ```

@@ -11,16 +11,39 @@ import os
 
 
 TRANSITIONS = {
-    "NEW": {"RUNNING", "BLOCKED", "INTERRUPTED"},
+    "NEW": {"PENDING_AUTHORIZATION", "RUNNING", "BLOCKED", "INTERRUPTED"},
+    "PENDING_AUTHORIZATION": {"RUNNING", "BLOCKED", "CLOSED"},
     "RUNNING": {"PAUSED", "INTERRUPTED", "CLOSING", "BLOCKED", "COMPLETED", "FAILED"},
     "PAUSED": {"RUNNING", "INTERRUPTED", "CLOSING"},
     "INTERRUPTED": {"RUNNING", "CLOSING"},
     "CLOSING": {"COMPLETED", "BLOCKED", "FAILED", "PAUSED", "INTERRUPTED"},
     "BLOCKED": {"RUNNING", "CLOSING"},
-    "COMPLETED": set(),
-    "FAILED": set(),
+    "COMPLETED": {"FROZEN", "CLOSED"},
+    "FROZEN": {"ACCEPTED", "RUNNING", "CLOSED"},
+    "ACCEPTED": {"EFFECTIVE", "CLOSED"},
+    "EFFECTIVE": {"CLOSED"},
+    "FAILED": {"CLOSED"},
+    "CLOSED": set(),
 }
 WORK_STATES = {"PASS", "FAIL", "BLOCKED", "SKIP", "UNVERIFIED"}
+# What each state does and does not claim. Construction finished (COMPLETED) is
+# not acceptance (ACCEPTED) and neither is formal effect (EFFECTIVE).
+STAGE_MEANING = {
+    "NEW": "已创建，未申请授权",
+    "PENDING_AUTHORIZATION": "等待正式授权，不得施工",
+    "RUNNING": "执行中",
+    "PAUSED": "暂停",
+    "INTERRUPTED": "中断待恢复",
+    "CLOSING": "收尾，仅允许收尾动作",
+    "BLOCKED": "阻断，等待处理",
+    "COMPLETED": "施工完成（施工方自检状态，不等于验收通过）",
+    "FROZEN": "候选冻结，等待独立验收",
+    "ACCEPTED": "独立验收通过（不等于正式生效）",
+    "EFFECTIVE": "正式生效",
+    "FAILED": "失败，不再继续",
+    "CLOSED": "关闭归档",
+}
+_REASON_REQUIRED = {"BLOCKED", "INTERRUPTED", "FAILED", "PAUSED", "CLOSING", "ACCEPTED", "EFFECTIVE", "CLOSED"}
 
 
 class CheckpointError(ValueError):
@@ -172,6 +195,13 @@ class Lifecycle:
         if self.emit:
             self.emit(self._state["task_id"], action, status, **details)
 
+    def _saved_result(self, result, *args, **details):
+        try:
+            self._event(*args, **details)
+        except Exception:
+            result["audit_status"] = "FAIL"
+        return result
+
     def transition(self, target, *, reason=""):
         if not isinstance(target, str) or not isinstance(reason, str):
             return {"ok": False, "reason": "invalid_transition_input"}
@@ -184,20 +214,56 @@ class Lifecycle:
         if target == "COMPLETED" and any(item["required"] and item["status"] != "PASS"
                                          for item in self._state["items"].values()):
             return {"ok": False, "reason": "acceptance_incomplete"}
-        if target in {"BLOCKED", "INTERRUPTED", "FAILED", "PAUSED", "CLOSING"} and not _text(reason):
+        if target in _REASON_REQUIRED and not _text(reason):
             return {"ok": False, "reason": "transition_reason_required"}
         updated = deepcopy(self._state)
         updated["state"] = target
         updated["stages"].append({"state": target, "reason": reason, "time": _timestamp()})
         self._save(updated)
         status = {"COMPLETED": "PASS", "FAILED": "FAIL", "BLOCKED": "BLOCKED"}.get(target, "UNVERIFIED")
-        self._event("lifecycle_transition", status, state=target, reason=reason)
-        return {"ok": True, "reason": "transitioned"}
+        return self._saved_result({"ok": True, "reason": "transitioned"}, "lifecycle_transition", status, state=target, reason=reason)
 
     def resume(self):
         if self.state not in {"RUNNING", "PAUSED", "INTERRUPTED", "BLOCKED"}:
             return {"ok": False, "reason": "not_resumable"}
         return self.transition("RUNNING", reason="checkpoint_resume")
+
+    def authorize(self, *, reason="authorization_recorded"):
+        """Move a pending task into RUNNING; the record of who approved stays outside."""
+        if self.state not in {"NEW", "PENDING_AUTHORIZATION"}:
+            return {"ok": False, "reason": "not_awaiting_authorization"}
+        return self.transition("RUNNING", reason=reason)
+
+    def freeze(self, *, reason="candidate_frozen"):
+        """Freeze a COMPLETED candidate for independent acceptance."""
+        if self.state != "COMPLETED":
+            return {"ok": False, "reason": "not_completed"}
+        return self.transition("FROZEN", reason=reason)
+
+    def accept(self, *, reason):
+        """Record independent acceptance. The caller must hold that authority."""
+        if self.state != "FROZEN":
+            return {"ok": False, "reason": "not_frozen"}
+        return self.transition("ACCEPTED", reason=reason)
+
+    def make_effective(self, *, reason):
+        """Record formal effect after acceptance; a separate decision from acceptance."""
+        if self.state != "ACCEPTED":
+            return {"ok": False, "reason": "not_accepted"}
+        return self.transition("EFFECTIVE", reason=reason)
+
+    def status_summary(self):
+        """Report the axes separately so none is inferred from another."""
+        state = self.state
+        current = self._state["stages"][-2]["state"] if state == "CLOSED" else state
+        seen = {current}
+        return {
+            "state": state, "meaning": STAGE_MEANING.get(state, ""),
+            "work_complete": current in {"COMPLETED", "FROZEN", "ACCEPTED", "EFFECTIVE"},
+            "candidate_frozen": bool(seen & {"FROZEN", "ACCEPTED", "EFFECTIVE"}),
+            "acceptance_passed": bool(seen & {"ACCEPTED", "EFFECTIVE"}),
+            "effective": "EFFECTIVE" in seen,
+        }
 
     def record(self, item_id, status, *, evidence=(), reason=""):
         if self.state not in {"RUNNING", "CLOSING"}:
@@ -223,8 +289,7 @@ class Lifecycle:
         if any(event["item_id"] == item_id for event in history):
             history.append({"action": "record", "item_id": item_id, "result": current, "time": _timestamp()})
         self._save(updated)
-        self._event("acceptance_record", status, item_id=item_id, evidence=evidence, reason=reason)
-        return {"ok": True, "reason": "recorded"}
+        return self._saved_result({"ok": True, "reason": "recorded"}, "acceptance_record", status, item_id=item_id, evidence=evidence, reason=reason)
 
     def reopen(self, item_id, *, actor, reason, evidence):
         """Atomically revoke a PASS when the host-provided authority approves the request."""
@@ -255,7 +320,7 @@ class Lifecycle:
             "actor": actor, "reason": reason, "evidence": list(evidence), "time": time,
         })
         updated["items"][item_id] = {**item, "status": "UNVERIFIED", "evidence": [], "reason": reason}
-        if self.state == "COMPLETED":
+        if self.state in {"COMPLETED", "FROZEN", "ACCEPTED", "EFFECTIVE", "CLOSED"}:
             updated["state"] = "RUNNING"
             updated["stages"].append({"state": "RUNNING", "reason": "acceptance_reopened", "time": time})
         self._save(updated)
@@ -283,13 +348,14 @@ class Lifecycle:
                 "acceptance": {key: item["status"] for key, item in updated["items"].items()},
             })
         self._save(updated)
-        self._event("checkpoint_saved", "PASS", state=self.state, phase=phase)
+        return self._saved_result({"ok": True}, "checkpoint_saved", "PASS", state=self.state, phase=phase)
 
     def handoff(self):
         data = deepcopy(self._state)
         data["completed"] = [key for key, item in data["items"].items() if item["status"] == "PASS"]
         data["pending"] = [key for key, item in data["items"].items() if item["status"] != "PASS"]
         data["blocked"] = [key for key, item in data["items"].items() if item["status"] == "BLOCKED"]
+        data["status_summary"] = self.status_summary()
         return data
 
     def render_handoff(self):
@@ -313,3 +379,38 @@ class Lifecycle:
         ):
             lines.extend([f"## {title}", "", *[f"- {entry}" for entry in entries or ["无"]], ""])
         return "\n".join(lines)
+
+
+def require_step(previous, plan, root):
+    """A single linear candidate lifecycle. No acceptance or activation capability."""
+    from hashlib import sha256
+    from .environment import exact_path
+    stages = ("prepare", "build", "verify", "freeze")
+    index = len(previous)
+    if index >= len(stages) or plan["stage"] != stages[index]:
+        raise ValueError("illegal_transition")
+    evidence = plan["evidence"]
+    if not isinstance(evidence, dict) or not evidence:
+        raise ValueError("evidence_missing")
+    for relative, expected in evidence.items():
+        path = exact_path(root, relative)
+        if sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("evidence_changed")
+    for i, result in enumerate(previous):
+        if result["stage"] != stages[i] or evidence.get(result["target"]) != result["after"]:
+            raise ValueError("prior_result_not_attested")
+
+
+def recovery_disposition(intent, observed, *, independently_confirmed=False):
+    """Classify only. No replay, settlement, removal or retry is performed here."""
+    blocked = dict(automatic_retry=False, action="STOP_UNKNOWN", independent_release=True)
+    if independently_confirmed is not True or not isinstance(intent, dict):
+        return blocked
+    expected, before = intent.get("expected"), intent.get("before")
+    if not isinstance(expected,str) or len(expected) != 64 or expected == before or "before" not in intent:
+        return blocked
+    if observed == expected:
+        return dict(blocked, action="AWAIT_AUTHORIZED_SETTLEMENT")
+    if observed == before:
+        return dict(blocked, action="REQUIRE_NEW_ADMISSION")
+    return blocked

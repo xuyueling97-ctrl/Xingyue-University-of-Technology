@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "template_id": "TB-07",
-  "template_version": "1.0",
+  "template_version": "2.0",
   "title": "测试与验收",
   "description": "用于定义必测入口、环境与结论门槛。",
   "category": "acceptance",
@@ -70,6 +70,11 @@
       "name": "test_matrix",
       "description": "环境与用例矩阵",
       "type": "string"
+    },
+    {
+      "name": "stop_conditions",
+      "description": "非空字符串列表，列明越界、授权失效、预算耗尽等停止条件。",
+      "type": "list"
     }
   ],
   "optional_variables": [
@@ -77,11 +82,84 @@
       "name": "notes",
       "description": "补充说明及待决定事项",
       "type": "string"
+    },
+    {
+      "name": "evidence",
+      "description": "原始操作证据位置、前后摘要及未决义务",
+      "type": "list",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "independence",
+      "description": "非施工方复验方式与生效裁决",
+      "type": "string",
+      "required_for": [
+        "T4"
+      ]
+    },
+    {
+      "name": "ownership",
+      "description": "每项输出的责任人和路径归属",
+      "type": "string",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "conflict_policy",
+      "description": "冲突时停工、保存现场和裁决方式",
+      "type": "string",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "original_level",
+      "description": "风险复核前的任务等级",
+      "type": "string"
+    },
+    {
+      "name": "risk_change",
+      "description": "校长批准的降级记录及证据",
+      "type": "object",
+      "required_when": "original_level > task_level"
     }
   ],
   "risk_level": "variable",
   "acceptance_requirements": [
     "PASS、FAIL、BLOCKED、SKIP、未验证分别计数。"
   ],
-  "body_path": "07-acceptance.md"
+  "body_path": "07-acceptance.md",
+  "required_variables_scope": "机器基础字段及本组业务字段，风险附加字段按 required_for 填写。",
+  "deadline_required_for": [
+    "T3",
+    "T4"
+  ],
+  "usage": "生成单任务 instance，显式填写布尔 simulation_only。使用 instantiate_v2 保留专项字段。仅接受 EXTERNAL_REQUIRED。时长与收尾用分钟，起止用 epoch 秒，恢复不得延长截止。",
+  "kind": "template",
+  "contract": "taskbook.schema.json",
+  "contract_rules": {
+    "objective": "写明可复验的成功判据",
+    "permissions": "列出 owner、allow、deny，附逐操作外部授权",
+    "budget": "duration_minutes 大于 closing_minutes，收尾非负，按原始时窗恢复",
+    "acceptance": "逐项写操作、预期、证据来源及失败处理"
+  },
+  "risk_requirements": {
+    "T2": [
+      "stop_conditions"
+    ],
+    "T3": [
+      "evidence",
+      "ownership",
+      "conflict_policy"
+    ],
+    "T4": [
+      "independence"
+    ]
+  }
 }

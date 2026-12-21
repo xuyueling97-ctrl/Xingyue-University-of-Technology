@@ -1,145 +1,89 @@
 {
-  "library": {
-    "M01": "preflight",
-    "M02": "call_guard",
-    "M03": "budget",
-    "M04": "lifecycle",
-    "M05": "environment",
-    "M06": "audit"
-  },
+  "collection_version": "V0.4",
+  "internal_version": "0.4.0",
+  "document_status": "EFFECTIVE",
+  "independent_acceptance": "CONDITIONAL PASS",
+  "administrative_decision": "APPROVED (J-SKILL-RV-01—06)",
+  "runtime_verification": "UNVERIFIED",
+  "production_use": "NOT_AUTHORIZED",
+  "note": "status 字段仍为 draft（运行加载状态未验收）；文档集合生效不等于自动化能力或生产运行通过验收。历史 10 项审阅意见、29 项正向记录、80 处【待实现】、87 处【待验证】保留。",
   "skills": [
     {
       "name": "external-tool-discovery",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "external-tool-discovery/SKILL.md",
-      "direct_modules": [
-        "M05",
-        "M02"
-      ],
-      "closure": [
-        "M02",
-        "M05"
-      ],
-      "example": "test_external_tool_discovery",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": []
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "local-app-lifecycle",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "local-app-lifecycle/SKILL.md",
-      "direct_modules": [
-        "M05",
-        "M03"
-      ],
-      "closure": [
-        "M03",
-        "M05"
-      ],
-      "example": "test_local_app_lifecycle",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": []
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "multi-agent-development",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "multi-agent-development/SKILL.md",
-      "direct_modules": [
-        "M03",
-        "M02"
-      ],
-      "closure": [
-        "M02",
-        "M03",
-        "M05"
-      ],
-      "example": "test_multi_agent_development",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": [
-        "multi-agent-assignment-template.md",
-        "subagent-delivery-template.md"
-      ]
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "project-handoff",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "project-handoff/SKILL.md",
-      "direct_modules": [
-        "M01",
-        "M04"
-      ],
-      "closure": [
-        "M01",
-        "M04",
-        "M05"
-      ],
-      "example": "test_project_handoff",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": [
-        "checkpoint-template.md",
-        "handoff-note-template.md",
-        "phase-report-template.md"
-      ]
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "release-readiness",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "release-readiness/SKILL.md",
-      "direct_modules": [
-        "M06"
-      ],
-      "closure": [
-        "M06"
-      ],
-      "example": "test_release_readiness",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": [
-        "release-checklist-template.md"
-      ]
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "safe-data-management",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "safe-data-management/SKILL.md",
-      "direct_modules": [
-        "M06"
-      ],
-      "closure": [
-        "M06"
-      ],
-      "example": "test_safe_data_management",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": []
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     },
     {
       "name": "software-acceptance",
-      "version": "0.2.1",
+      "version": "0.4.0",
       "status": "draft",
       "path": "software-acceptance/SKILL.md",
-      "direct_modules": [
-        "M06"
-      ],
-      "closure": [
-        "M06"
-      ],
-      "example": "test_software_acceptance",
-      "agent_execution": "NOT_TESTED",
-      "release": "CONDITIONAL_READY",
-      "templates": [
-        "acceptance-report-template.md"
-      ]
+      "collection_version": "V0.4",
+      "document_status": "EFFECTIVE",
+      "runtime_loading": "UNVERIFIED",
+      "production_use": "NOT_AUTHORIZED",
+      "limitation": "文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。"
     }
   ]
 }

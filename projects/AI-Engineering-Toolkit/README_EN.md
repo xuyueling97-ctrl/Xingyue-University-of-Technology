@@ -1,41 +1,15 @@
-# AI Engineering Toolkit · Limited public edition
+# AI Engineering Toolkit · Limited public edition (V0.41)
 
-[中文](README.md) · [Changes](CHANGELOG.md) · [Nine engineering and delivery templates](templates/README.md)
+[中文](README.md) · [Changes](CHANGELOG.md) · [Nine templates](templates/README.md)
 
-Seven workflows and six local Python modules illustrate permission checks, evidence handling and handoffs. **All V0.2.1 skills are unaccepted drafts. Do not use in production.** This selection from the V0.2.3 workspace does not confer final acceptance on the full toolkit.
+Public subset of the Xingyue University of Technology internal engineering toolkit: seven standard-library Python modules (M01–M07), seven workflow Skills (collection V0.4, internal 0.4.0, document set EFFECTIVE, `status: draft`), nine engineering/delivery templates, a capability registry and a read-only public verification script. Python 3.10+ (tested 3.13.14 locally); no third-party dependencies.
 
-## Start with a handoff
+**Known limitations (not verified):** AET V0.41 is EFFECTIVE for internal use only (J-CLOSE-01–06, 2026-12-21), independent acceptance **CONDITIONAL PASS**, CLOSED_WITH_LIMITATIONS. FT14 **BLOCKED**; AT19 limited pass; candidate-run is for isolated testing only and must not perform production writes; host-enforced isolation, real concurrency race safety, in-flight forced stop and production recovery are **UNVERIFIED**. Skills have NOT been loaded or run in a real client (**UNVERIFIED**); production use **NOT_AUTHORIZED**; frontmatter remains `draft`. All historical obligations and review records are retained. Do not describe this edition as production-ready.
 
-Keep [Engineering-Task-Templates](../Engineering-Task-Templates/README.md) alongside this directory under projects. From projects/AI-Engineering-Toolkit use Python 3.11. No pip packages are needed. Check the public structure, run seven offline examples, then preflight a sample task in its own workspace.
+Taskbook Standard V2.0 and eight template classes V2.0 are maintained in one public source: [Engineering-Task-Templates](../Engineering-Task-Templates/README.md).
 
-```sh
-python -B verification/check_public.py
-python -B verification/examples.py
-python -B -m modules preflight ../Engineering-Task-Templates/Taskbook-Templates/examples/t3-multi-agent.json --root ../Engineering-Task-Templates
-```
+## License (new vs historical)
 
-|Skill|模块 Modules|Example and decision|
-|---|---|---|
-|[Tool discovery](skills/external-tool-discovery/SKILL.md)|M05 M02|Decode a fixture and limit repeated checks. A path alone is only a lead.|
-|[Local app lifecycle](skills/local-app-lifecycle/SKILL.md)|M05 M03|Reject a mismatched creation time on a synthetic PID within a budget. No process is stopped.|
-|[Multi-agent work](skills/multi-agent-development/SKILL.md)|M03 M02|Reserve capacity for a simulated worker and prevent duplicate dispatch with a one-call policy.|
-|[Project handoff](skills/project-handoff/SKILL.md)|M01 M04|Preflight a sample input and compare the saved and reloaded checkpoints.|
-|[Release readiness](skills/release-readiness/SKILL.md)|M06|Change a fixture and reject its obsolete digest.|
-|[Data protection](skills/safe-data-management/SKILL.md)|M06|Edit only a copy and verify the source digest. Apply release checks before distribution.|
-|[Software acceptance](skills/software-acceptance/SKILL.md)|M06|Log a skipped check and confirm that it is not a pass.|
-
-## Loading and composition
-
-Open one SKILL.md as read-only guidance in an authorized test workspace. Supply the goal, allowed paths, exclusions, budget and acceptance criteria. Do not run embedded commands automatically. If your client supports project skill directories, select the individual folder while preserving its relative references. Otherwise load the document manually. The examples use temporary files. No global installation or elevated access is needed.
-
-Each workflow can be read independently. Keep the modules package together. M01 and M02 import M05. Other integrations are explicit. M06 logs evidence, not permission. Combine handoff with acceptance and release checks. Review data boundaries before sharing. Stop affected steps on missing inputs or authorization and record evidence and next steps. Expect FAIL=0 and seven tests OK. A zero preflight exit is only a static result. Check runtime_admission separately.
-
-[Interfaces](modules/README.md) · [Index](skills/skill-index.json) · [Task standard](../Engineering-Task-Templates/Taskbook-Standard/README.md) · [Task templates](../Engineering-Task-Templates/Taskbook-Templates/README.md)
-
-## Verification and terms
-
-Local interfaces, structure and synthetic examples checked on Windows with Python 3.11.9. No real agent discovery or execution, other platforms, live providers, production safeguards, process actions or full L2/L3 acceptance were verified. M02 defaults to four consecutive calls. One example explicitly selects one. Internal reviews, raw cases, later research and the full acceptance environment are excluded. Detailed materials are in Chinese.
-
-[MIT](LICENSE) covers skills, modules and verification. [CC BY 4.0](LICENSE-CC-BY-4.0) covers other original documentation, case notes and templates including the skill skeleton. Credit 许月绫 (xuyueling97-ctrl), link the source and indicate changes. Third-party rights remain unchanged.
-
-[Issues](https://github.com/xuyueling97-ctrl/Xingyue-University-of-Technology/issues)
+- New/updated V0.41 files: executable code and Skills under **PolyForm Noncommercial 1.0.0** ([LICENSE](LICENSE)); documentation/templates under **CC BY-NC 4.0** ([LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md)). Free for personal noncommercial use; commercial use requires separate authorization. This is source-available, not an OSI-approved open-source license.
+- Previously published V0.2.3 snapshot: its MIT and CC BY 4.0 grants remain valid and are not revoked ([LICENSE-MIT-historical](LICENSE-MIT-historical), [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0)).
+- Third-party referenced materials are not relicensed. School brand and visual assets follow [assets/RIGHTS.md](../../assets/RIGHTS.md).

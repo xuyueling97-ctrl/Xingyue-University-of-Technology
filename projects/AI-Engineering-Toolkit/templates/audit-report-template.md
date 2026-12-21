@@ -1,6 +1,6 @@
 # 独立审计报告（Audit Report）
 
-> 模板版本：0.2.1
+> 模板版本：0.3.2
 
 
 > 使用说明：本模板落实 P14 独立审计角色要求，配合 [../skills/multi-agent-development/SKILL.md](../skills/multi-agent-development/SKILL.md)
@@ -51,7 +51,7 @@
 ## 5. 建议
 
 > 填写提示：按 P5 给出可操作指引：谁改、改什么、如何复核；回派事项写明去向
-> （主代理整合 / 某子代理修正），并登记 ../docs/decisions.md（需用户裁决时）。
+> （主代理整合 / 某子代理修正），并登记 ../docs/pending-confirmations.md（需用户裁决时）。
 
 1. <建议 1（对应 F<编号>，回派：<主代理 / 子代理 <标识>>，复核方式：<...>）>
 2. <建议 2；无建议写「无」>
