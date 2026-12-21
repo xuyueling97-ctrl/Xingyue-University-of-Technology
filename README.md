@@ -1,5 +1,5 @@
 # 星月理工大学 · Xingyue University of Technology（XUT）
-
+简体中文 | [English](README_EN.md)
 <img src="assets/crest/校徽-V1.1.png" alt="星月理工大学正式校徽 V1.1" width="180">
 
 > **星月理工大学为虚构高校娱乐企划，AI 工程研究为实际探索。**
