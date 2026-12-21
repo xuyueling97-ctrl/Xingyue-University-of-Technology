@@ -1,3 +1,54 @@
+> **历史原文阅读说明 / Historical snapshot notice (2026-12-22)**
+>
+> 下方保留 V0.2.3 README 原文及原始链接。原链接以旧版项目根目录为基准，部分历史资产未公开或已迁移，不应视为现行导航。The original text and links below are preserved; some targets are historical or unpublished.
+
+## 现行入口 / Current navigation
+
+- [AET V0.41 中文说明](../README.md) · [English](../README_EN.md)
+- [工程任务书现行公开入口](../../Engineering-Task-Templates/README.zh-CN.md)
+- [docs/skill-authoring-spec.md](../docs/skill-authoring-spec.md)
+- [case-studies/case-001-stopbat-false-negative.md](../case-studies/case-001-stopbat-false-negative.md)
+- [skills/README.md](../skills/README.md)
+- [modules/README.md](../modules/README.md)
+- [templates/README.md](../templates/README.md)
+- [verification/README.md](../verification/README.md)
+- [case-studies/INDEX.md](../case-studies/INDEX.md)
+- [tests/README.md](../tests/README.md)
+- [Taskbook-Standard/README.md](../Taskbook-Standard/README.md)
+- [Taskbook-Templates/README.md](../Taskbook-Templates/README.md)
+- [examples/README.md](../examples/README.md)
+- [examples/verify-skeleton.md](../examples/verify-skeleton.md)
+- [case-studies/README.md](../case-studies/README.md)
+- [docs/engineering-principles.md](../docs/engineering-principles.md)
+- [docs/module-interface-plan.md](../docs/module-interface-plan.md)
+- [docs/acceptance-spec.md](../docs/acceptance-spec.md)
+- [docs/known-issues.md](../docs/known-issues.md)
+- [docs/pending-confirmations.md](../docs/pending-confirmations.md)
+- [docs/phase-report-v0.1.md](../docs/phase-report-v0.1.md)
+
+以下旧版目标在当前公开树中无同路径对应项（不推定已删除或已迁移）：
+
+- `V0.2.3/README.md`
+- `_private/README.md`
+- `_private/执行档案/README.md`
+- `docs/v0.2.3/README.md`
+- `research/README.md`
+- `docs/README.md`
+- `docs/architecture.md`
+- `docs/v0.2.2/README.md`
+- `docs/roadmap.md`
+- `docs/phase-report-v0.2.md`
+- `docs/audit-report-v0.2.md`
+- `docs/phase-report-v0.2.1.md`
+- `docs/audit-report-v0.2.1.md`
+- `docs/remediation-matrix-v0.2.1.md`
+- `docs/controlled-trial-v0.2.1.md`
+- `docs/handoff-v0.2.1.md`
+- `docs/final-delivery-v0.2.1.md`
+- `research/reference-projects-index.md`
+
+---
+
 > **工程资产治理入口（XUT-ADM-GOV-01，2026-12-16）**
 > - 当前版本查阅集合：**[V0.2.3/README.md](V0.2.3/README.md)**（CANDIDATE，本地整改完成待验收；字节一致副本）
 > - 内部资料与历史档案：**[_private/README.md](_private/README.md)**；档案索引 **[_private/执行档案/README.md](_private/执行档案/README.md)**（2026-12-16 FIX-01 实际整理，历史研究档案已分类移入 `_private/`）
