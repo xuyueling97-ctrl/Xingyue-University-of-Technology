@@ -9,7 +9,7 @@
 | 资料类别 | 使用说明 |
 | --- | --- |
 | 五份公共规范（`norms/`，2026-12-21 版） | **CC BY-NC 4.0**：署名、注明修改、非商业使用；商业使用另行授权。公开版已清除内部信息 |
-| 科研体系 V0.4（`research/`）总体说明与十六项大纲 | [科研课题大纲公开阅读许可](research/outlines/RIGHTS.md)：公开阅读与分享官方链接；转载、镜像、修改后发布及商业使用须另行授权 |
+| 科研体系 V0.4（`research/`）总体说明与十六项大纲 | [CC BY-NC 4.0](research/outlines/RIGHTS.md)：按标准条款非商业分享与改编；商业使用另行授权 |
 | 工程任务书规范与模板 V2.0（`projects/Engineering-Task-Templates/`） | **CC BY-NC 4.0**（新版本）；历史 1.0 版本既有 CC BY 4.0 继续有效，不追溯撤销 |
 | AI Engineering Toolkit V0.41 有限公开版（`projects/AI-Engineering-Toolkit/`） | 可执行代码与 Skills：**PolyForm Noncommercial 1.0.0**（个人非商业使用免费，商业使用另行授权；source-available，非 OSI 开源）；文档与模板：**CC BY-NC 4.0**。历史 V0.2.3 快照既有 MIT / CC BY 4.0 继续有效，仅覆盖原版本 |
 | AI Prompt Manager 0.1.0（`projects/AI-Prompt-Manager/`） | **MIT**（历史既有许可，继续有效）；第三方依赖按 [THIRD_PARTY.md](projects/AI-Prompt-Manager/THIRD_PARTY.md) |
