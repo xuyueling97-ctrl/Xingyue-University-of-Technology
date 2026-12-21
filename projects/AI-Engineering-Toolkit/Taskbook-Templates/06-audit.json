@@ -1,0 +1,157 @@
+{
+  "schema_version": "2.0",
+  "template_id": "TB-06",
+  "template_version": "2.0",
+  "title": "独立审计",
+  "description": "用于独立证据复核。高风险示例使用虚构项目。",
+  "category": "audit",
+  "task_level": [
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "required_variables": [
+    {
+      "name": "task_id",
+      "description": "任务编号",
+      "type": "string"
+    },
+    {
+      "name": "objective",
+      "description": "目标及完成判据",
+      "type": "string"
+    },
+    {
+      "name": "baseline",
+      "description": "基线、工作根与版本",
+      "type": "string"
+    },
+    {
+      "name": "inputs",
+      "description": "输入、来源和可达性",
+      "type": "list"
+    },
+    {
+      "name": "outputs",
+      "description": "交付物及位置",
+      "type": "list"
+    },
+    {
+      "name": "permissions",
+      "description": "授权主体、允许与禁止",
+      "type": "object"
+    },
+    {
+      "name": "constraints",
+      "description": "带作用域的结构化约束",
+      "type": "list"
+    },
+    {
+      "name": "dependencies",
+      "description": "任务依赖与前置条件",
+      "type": "list"
+    },
+    {
+      "name": "budget",
+      "description": "预算、时长、资源与收尾",
+      "type": "object"
+    },
+    {
+      "name": "acceptance",
+      "description": "验收入口、预期与证据",
+      "type": "list"
+    },
+    {
+      "name": "recovery",
+      "description": "检查点、暂停及恢复",
+      "type": "list"
+    },
+    {
+      "name": "independence",
+      "description": "独立性及证据采集",
+      "type": "string"
+    },
+    {
+      "name": "stop_conditions",
+      "description": "非空字符串列表，列明越界、授权失效、预算耗尽等停止条件。",
+      "type": "list"
+    }
+  ],
+  "optional_variables": [
+    {
+      "name": "notes",
+      "description": "补充说明及待决定事项",
+      "type": "string"
+    },
+    {
+      "name": "evidence",
+      "description": "原始操作证据位置、前后摘要及未决义务",
+      "type": "list",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "ownership",
+      "description": "每项输出的责任人和路径归属",
+      "type": "string",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "conflict_policy",
+      "description": "冲突时停工、保存现场和裁决方式",
+      "type": "string",
+      "required_for": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "name": "original_level",
+      "description": "风险复核前的任务等级",
+      "type": "string"
+    },
+    {
+      "name": "risk_change",
+      "description": "校长批准的降级记录及证据",
+      "type": "object",
+      "required_when": "original_level > task_level"
+    }
+  ],
+  "risk_level": "high",
+  "acceptance_requirements": [
+    "逐项记录证据来源、等级、缺口及复核者。"
+  ],
+  "body_path": "06-audit.md",
+  "required_variables_scope": "机器基础字段及本组业务字段，风险附加字段按 required_for 填写。",
+  "deadline_required_for": [
+    "T3",
+    "T4"
+  ],
+  "usage": "生成单任务 instance，显式填写布尔 simulation_only。使用 instantiate_v2 保留专项字段。仅接受 EXTERNAL_REQUIRED。时长与收尾用分钟，起止用 epoch 秒，恢复不得延长截止。",
+  "kind": "template",
+  "contract": "taskbook.schema.json",
+  "contract_rules": {
+    "objective": "写明可复验的成功判据",
+    "permissions": "列出 owner、allow、deny，附逐操作外部授权",
+    "budget": "duration_minutes 大于 closing_minutes，收尾非负，按原始时窗恢复",
+    "acceptance": "逐项写操作、预期、证据来源及失败处理"
+  },
+  "risk_requirements": {
+    "T2": [
+      "stop_conditions"
+    ],
+    "T3": [
+      "evidence",
+      "ownership",
+      "conflict_policy"
+    ],
+    "T4": [
+      "independence"
+    ]
+  }
+}

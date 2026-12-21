@@ -2,7 +2,7 @@
 
 > 本文件由 `registry/capabilities.json` 生成；修改请改 JSON 后运行 `python -B -m registry write-doc`，`verify` 会检查两者一致。
 
-schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
+schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 
 状态说明：`verified:l0+l1+l2` 有静态、单元与真实子进程证据；`verified:l1+l2` 有单元与真实子进程证据；`draft:*` 为候选，未获验收或未真实加载；`candidate:*` 为规范候选稿，未正式生效。任何 `verified` 只覆盖已列出的测试，不替代独立验收（原则 P1、P7）。
 
@@ -27,7 +27,11 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 | STD-01 | standard | 工程原则 V0.41 | effective:internal | docs/engineering-principles.md | 阅读；在任务书中引用编号 |
 | STD-02 | standard | 验收规范 V0.41 | effective:internal | docs/acceptance-spec.md | 阅读；与 verification 脚本对应 |
 | STD-03 | standard | Skill 编写规范（继承并适配 V0.3） | candidate:inherited | docs/skill-authoring-spec.md | 阅读 |
+| STD-04 | standard | AI Agent 工程任务书编写规范 V2.0 | effective:internal | Taskbook-Standard/AI Agent 工程任务书编写规范 V2.0.md | 阅读；任务书正文引用 |
+| TPL-01 | template-set | 任务书模板集 V2.0（八类） | effective:internal | Taskbook-Templates | 复制模板文件；JSON 供 preflight 示例与模板校验使用 |
 | TPL-02 | template-set | 工程及交付模板集（九份） | effective:internal | templates | 复制模板并按提示填写 |
+| VER-01 | verification | L0 骨架与一致性自检 | verified:l0 | verification/check_toolkit.py | python -B verification/check_toolkit.py [--root DIR] |
+| VER-02 | verification | L2 真实入口验证脚本 | verified:l2 | verification/l2_real_entry.py | python -B verification/l2_real_entry.py [--root DIR] [--out FILE] |
 | REG-INDEX | index | 能力索引查询与一致性核验 | verified:l1+l2 | registry/capabilities.json | python -B -m registry list\|show <ID>\|search <term>\|verify\|write-doc |
 
 ## 条目明细
@@ -48,7 +52,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：结构/静态检查通过不等于合规或运行时准入；不执行任务、不启动进程、不检查真实资源；authorization 层只检查任务书内声明的状态与过期时间，不验证批准原件。
 - **version**：0.4.1
 - **status**：verified:l0+l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_preflight.py；tests/test_preflight_v023.py；tests/test_v03_modules.py；verification/l2_real_entry.py
 - **known_issues**：外部输入授权通过 CLI 参数传入，属执行方自证，不是独立可信锚。
 - **boundary**：只读；不修改被检任务书、工作根或系统配置；不替代 OS 隔离。
 
@@ -68,7 +72,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：进程内协作式闸门，不是操作系统沙箱；不拦截绕过 CallGuard 的直接调用；检查 realpath 后仍可能发生路径替换；空允许列表只会得到 UNKNOWN/拒绝，不会放行。禁区上级只接受已知只读工具和相容参数。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_controls.py；tests/test_call_guard_v023.py；tests/test_v03_modules.py
 - **known_issues**：审计回调失败时仅以 success_protected 拒绝后续重试，无法撤回已发生的副作用。
 - **boundary**：不执行系统调用、不修改文件、不终止进程；仅在调用方主动使用本对象时生效。
 
@@ -88,7 +92,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：时间为建议性提示：不会主动中断模型调用或杀死进程，需调用方在检查点轮询 should_stop；不读取真实模型账单或积分，付费消耗一律为 UNKNOWN 除非调用方提供实测值。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_controls.py；tests/test_budget_v023.py；tests/test_v03_modules.py
 - **known_issues**：无跨进程持久化额度账本；并发数统计仅限本实例。
 - **boundary**：不扣费、不调用外部计费接口、不安装依赖；超时后由宿主按停止条件处理。
 
@@ -108,7 +112,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：状态迁移与 reopen 授权由宿主回调决定；本模块不验证回调背后的真实独立身份；检查点不防拥有文件写权限者的整体重写。撤销后重新登记、冻结、验收。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_controls.py；tests/test_lifecycle_v023.py；tests/test_v03_modules.py
 - **known_issues**：COMPLETED 状态下不再接受 record，复验需先经 reopen 授权回到 RUNNING。
 - **boundary**：只写指定检查点文件；不创建外部记录、不归档旧资产、不自动宣布验收或生效。
 
@@ -128,7 +132,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：runtime_survey 只报告缺失工具，不安装、不升级、不改系统设置；写探针仅在临时目录创建一个随即删除的空文件；进程身份校验存在 TOCTOU 窗口，不能替代 OS 强制终止保护。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_environment.py；tests/test_integration.py；tests/test_v03_modules.py
 - **known_issues**：无管理员权限或特殊重解析点时部分路径检查按 fail-closed 处理。
 - **boundary**：环境调查；除临时写探针外不写入文件系统；不修改注册表、环境变量或系统配置。
 
@@ -148,7 +152,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：普通日志、本地哈希记录与哈希链都不是独立可信证据：拥有写权限者可重写整条链；只有外部锚定/签名/时间戳才算独立证据，本模块不生成此类证据；脱敏是模式匹配，可能漏掉未覆盖的自定义机密格式。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_audit.py；tests/test_integration.py；tests/test_v03_modules.py
 - **known_issues**：哈希链在追加失败后需重新打开日志，当前实例不会自动回滚内存序号。
 - **boundary**：只写调用方指定路径；不扫描或删除未指定文件；不替代独立验收或外部审计。
 
@@ -168,7 +172,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：只核验，不导入或写入可信根，不验证批准原件的真实来源；锚必须由调用方从独立渠道取得；路径使用 realpath，检查与操作之间仍可能被替换；本模块不声称具备历史 AET-MIN 的运行信任锚机制。缺阶段、操作或目标不能 ALLOW。受保护对象及下级一律拒绝。上级仅放行授权内的非递归 read、list、stat、inspect、preflight、list_dir、list_directory，其他或未指定操作拒绝并返回 protected_ancestor。宿主必须如实绑定操作和每个源、目标路径，逐个检查，不得用只读标识包装写入或递归访问。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_v03_modules.py；verification/l2_real_entry.py
 - **known_issues**：未迁移 AET-MIN 的 stage/op 运行时执行点；授权只被检查、不被强制执行。
 - **boundary**：只读核验；不签发、不撤销、不修改任何授权文件；不继承历史已消费授权。
 
@@ -188,7 +192,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不得将草案当作已验收能力。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：真实 AI 客户端加载测试未执行。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不安装大型依赖、不改系统配置、不擅自联网下载。
 
@@ -208,7 +212,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；进程校验存在 TOCTOU 限制。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未在真实桌面应用上执行端到端演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不终止未核对身份的进程；不修改系统服务配置。
 
@@ -228,7 +232,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；提示词白名单不等于技术隔离。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未开展真实多代理并行运行验收。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：禁止多个代理无协调修改同一文件；不擅自增加付费并发。
 
@@ -248,7 +252,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；落盘不等于验收。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未做跨会话真实恢复演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：接手方不得凭文档越权操作；不改写历史冻结成果。
 
@@ -268,7 +272,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证；不执行实际发布。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未开展真实发布流程演练。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不擅自清理或发布 GitHub；不自动归档旧版。
 
@@ -288,7 +292,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未在真实数据库上演练备份恢复。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不对真实生产数据执行破坏性测试。
 
@@ -308,7 +312,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：文档集合 V0.4 有限生效（CONDITIONAL PASS）；运行状态仍为 draft：未做真实客户端加载验证。；文档生效不等于真实客户端加载或运行能力通过验收，生产运行未获授权。
 - **version**：0.4.0
 - **status**：draft:structure-checked-not-loaded
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：未用于独立验收角色评审。；文档集合生效不改变真实客户端加载/运行 UNVERIFIED；不得宣称生产可用。
 - **boundary**：不自行宣布正式验收通过；必测项跳过不得宣称该层通过。
 
@@ -328,7 +332,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：限 AET 内部使用。不替代学校现行规范。
 - **version**：0.4.1
 - **status**：effective:internal
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：需校长批准后生效。
 - **boundary**：不覆盖学校现行有效规范；学校治理规范候选稿仅作参考。
 
@@ -348,7 +352,7 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：限 AET 内部使用。不替代学校现行规范。
 - **version**：0.4.1
 - **status**：effective:internal
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：L3 多客户端真实 Agent 验收未纳入本轮强制项。
 - **boundary**：不替代独立验收结论。
 
@@ -368,9 +372,49 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：保留 V0.2.3 继承材料的成熟度。
 - **version**：0.2.3-inherited
 - **status**：candidate:inherited
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：尚未逐条对照 V0.3 七个 Skill 的更新内容。
 - **boundary**：不替代 skill-creator 等外部规范。
+
+### STD-04 — AI Agent 工程任务书编写规范 V2.0
+
+- **id**：STD-04
+- **name**：AI Agent 工程任务书编写规范 V2.0
+- **type**：standard
+- **purpose**：在 V1.0 基础上支持简洁任务书与按风险增减约束的分级写法，明确授权、预算、停止条件与交付。
+- **module**：-
+- **location**：Taskbook-Standard/AI Agent 工程任务书编写规范 V2.0.md
+- **entrypoint**：阅读；任务书正文引用
+- **inputs**：无
+- **outputs**：规范条款、结构化元数据契约、检查清单
+- **parameters**：无
+- **environment**：文本；V1.0 原文与 docx 作为继承来源保留
+- **limitations**：限 AET 内部使用。V2.0 Word 版未同步。
+- **version**：2.0
+- **status**：effective:internal
+- **tests**：tests/test_integration.py；tests/test_checker_v03.py
+- **known_issues**：V1.0 docx 与 V2.0 markdown 并存，docx 仅作历史原文。
+- **boundary**：不修改历史 V1.0 原文。
+
+### TPL-01 — 任务书模板集 V2.0（八类）
+
+- **id**：TPL-01
+- **name**：任务书模板集 V2.0（八类）
+- **type**：template-set
+- **purpose**：八类任务书模板（通用/调查/开发/修复/多代理/审计/验收/恢复）的 Markdown 正文与结构化 JSON 元数据，含 T1–T4 示例。
+- **module**：-
+- **location**：Taskbook-Templates
+- **entrypoint**：复制模板文件；JSON 供 preflight 示例与模板校验使用
+- **inputs**：任务信息
+- **outputs**：填充后的 .md 与对应任务书 JSON
+- **parameters**：模板变量见各 JSON 的 required_variables / optional_variables。
+- **environment**：文本；示例 JSON 可被 M01 preflight 校验
+- **limitations**：限 AET 内部使用。元数据 schema_version 为 2.0。
+- **version**：2.0
+- **status**：effective:internal
+- **tests**：tests/test_integration.py；tests/test_checker_v03.py
+- **known_issues**：部分类别模板内容仍有重叠，未合并。
+- **boundary**：不替代正式任务书签发。
 
 ### TPL-02 — 工程及交付模板集（九份）
 
@@ -388,9 +432,49 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：限 AET 内部使用。工程模板以继承内容为主。
 - **version**：0.3.2
 - **status**：effective:internal
-- **tests**：verification/verify_public.py
+- **tests**：verification/check_toolkit.py；tests/test_checker_v03.py
 - **known_issues**：模板与 M01 字段的机器校验仅覆盖 JSON 类模板。
 - **boundary**：不修改历史模板原文（保留在继承说明中）。
+
+### VER-01 — L0 骨架与一致性自检
+
+- **id**：VER-01
+- **name**：L0 骨架与一致性自检
+- **type**：verification
+- **purpose**：检查目录骨架、必需文档、模板版本、Skill 结构、注册表同步、版本号一致性、陈旧版本号与缓存残留。
+- **module**：-
+- **location**：verification/check_toolkit.py
+- **entrypoint**：python -B verification/check_toolkit.py [--root DIR]
+- **inputs**：工程根目录
+- **outputs**：[OK]/[FAIL]/[WARN] 行与 SUMMARY: PASS=x FAIL=y WARN=z；退出码 0/1
+- **parameters**：--root 默认为脚本上级目录
+- **environment**：Python >=3.10，仅标准库
+- **limitations**：只做静态骨架检查；通过不代表任何功能可用；不替代 L1/L2。
+- **version**：0.4.1
+- **status**：verified:l0
+- **tests**：tests/test_checker_v03.py
+- **known_issues**：不解析 docx。
+- **boundary**：只读；不修改工程文件。
+
+### VER-02 — L2 真实入口验证脚本
+
+- **id**：VER-02
+- **name**：L2 真实入口验证脚本
+- **type**：verification
+- **purpose**：通过真实子进程执行 AET CLI，覆盖任务书检查、未授权拒绝、预算停止、证据复核、交接与生命周期、范围判定、索引一致性。
+- **module**：-
+- **location**：verification/l2_real_entry.py
+- **entrypoint**：python -B verification/l2_real_entry.py [--root DIR] [--out FILE]
+- **inputs**：受控临时目录；工程根目录
+- **outputs**：逐项 PASS/FAIL/SKIP 行、SUMMARY、可选原始 JSON 证据文件；退出码 0/1
+- **parameters**：--root、--out
+- **environment**：Python >=3.10，仅标准库；所有写入限于临时目录，结束后清理
+- **limitations**：真实入口指本机 CLI 子进程，不是多客户端真实 Agent（L3）；不等于独立验收。
+- **version**：0.3.2
+- **status**：verified:l2
+- **tests**：verification/l2_real_entry.py
+- **known_issues**：不覆盖图形界面或多模型供应商行为。
+- **boundary**：不修改工程与历史资产；不调用网络。
 
 ### REG-INDEX — 能力索引查询与一致性核验
 
@@ -408,6 +492,6 @@ schema_version：1.0 ｜ 条目数：19 ｜ 索引语义版本：0.4.1
 - **limitations**：verify 只核对存在性与文档同步，不执行工具；状态字段为人工登记，须与实际测试记录一致。
 - **version**：0.4.1
 - **status**：verified:l1+l2
-- **tests**：verification/verify_public.py
+- **tests**：tests/test_registry.py；verification/l2_real_entry.py
 - **known_issues**：条目状态更新需人工维护，未自动由测试结果生成。
 - **boundary**：只读查询；write-doc 仅重写 registry/capabilities.md。

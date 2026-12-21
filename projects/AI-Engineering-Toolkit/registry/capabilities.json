@@ -20,7 +20,10 @@
       "version": "0.4.1",
       "status": "verified:l0+l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_preflight.py",
+        "tests/test_preflight_v023.py",
+        "tests/test_v03_modules.py",
+        "verification/l2_real_entry.py"
       ],
       "known_issues": [
         "外部输入授权通过 CLI 参数传入，属执行方自证，不是独立可信锚。"
@@ -43,7 +46,9 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_controls.py",
+        "tests/test_call_guard_v023.py",
+        "tests/test_v03_modules.py"
       ],
       "known_issues": [
         "审计回调失败时仅以 success_protected 拒绝后续重试，无法撤回已发生的副作用。"
@@ -66,7 +71,9 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_controls.py",
+        "tests/test_budget_v023.py",
+        "tests/test_v03_modules.py"
       ],
       "known_issues": [
         "无跨进程持久化额度账本；并发数统计仅限本实例。"
@@ -89,7 +96,9 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_controls.py",
+        "tests/test_lifecycle_v023.py",
+        "tests/test_v03_modules.py"
       ],
       "known_issues": [
         "COMPLETED 状态下不再接受 record，复验需先经 reopen 授权回到 RUNNING。"
@@ -112,7 +121,9 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_environment.py",
+        "tests/test_integration.py",
+        "tests/test_v03_modules.py"
       ],
       "known_issues": [
         "无管理员权限或特殊重解析点时部分路径检查按 fail-closed 处理。"
@@ -135,7 +146,9 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_audit.py",
+        "tests/test_integration.py",
+        "tests/test_v03_modules.py"
       ],
       "known_issues": [
         "哈希链在追加失败后需重新打开日志，当前实例不会自动回滚内存序号。"
@@ -158,7 +171,8 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_v03_modules.py",
+        "verification/l2_real_entry.py"
       ],
       "known_issues": [
         "未迁移 AET-MIN 的 stage/op 运行时执行点；授权只被检查、不被强制执行。"
@@ -181,7 +195,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "真实 AI 客户端加载测试未执行。",
@@ -210,7 +225,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未在真实桌面应用上执行端到端演练。",
@@ -239,7 +255,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未开展真实多代理并行运行验收。",
@@ -268,7 +285,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未做跨会话真实恢复演练。",
@@ -297,7 +315,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未开展真实发布流程演练。",
@@ -326,7 +345,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未在真实数据库上演练备份恢复。",
@@ -355,7 +375,8 @@
       "version": "0.4.0",
       "status": "draft:structure-checked-not-loaded",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "未用于独立验收角色评审。",
@@ -384,7 +405,8 @@
       "version": "0.4.1",
       "status": "effective:internal",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "需校长批准后生效。"
@@ -407,7 +429,8 @@
       "version": "0.4.1",
       "status": "effective:internal",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "L3 多客户端真实 Agent 验收未纳入本轮强制项。"
@@ -430,12 +453,61 @@
       "version": "0.2.3-inherited",
       "status": "candidate:inherited",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "尚未逐条对照 V0.3 七个 Skill 的更新内容。"
       ],
       "boundary": "不替代 skill-creator 等外部规范。"
+    },
+    {
+      "id": "STD-04",
+      "name": "AI Agent 工程任务书编写规范 V2.0",
+      "type": "standard",
+      "purpose": "在 V1.0 基础上支持简洁任务书与按风险增减约束的分级写法，明确授权、预算、停止条件与交付。",
+      "module": "-",
+      "location": "Taskbook-Standard/AI Agent 工程任务书编写规范 V2.0.md",
+      "entrypoint": "阅读；任务书正文引用",
+      "inputs": "无",
+      "outputs": "规范条款、结构化元数据契约、检查清单",
+      "parameters": "无",
+      "environment": "文本；V1.0 原文与 docx 作为继承来源保留",
+      "limitations": "限 AET 内部使用。V2.0 Word 版未同步。",
+      "version": "2.0",
+      "status": "effective:internal",
+      "tests": [
+        "tests/test_integration.py",
+        "tests/test_checker_v03.py"
+      ],
+      "known_issues": [
+        "V1.0 docx 与 V2.0 markdown 并存，docx 仅作历史原文。"
+      ],
+      "boundary": "不修改历史 V1.0 原文。"
+    },
+    {
+      "id": "TPL-01",
+      "name": "任务书模板集 V2.0（八类）",
+      "type": "template-set",
+      "purpose": "八类任务书模板（通用/调查/开发/修复/多代理/审计/验收/恢复）的 Markdown 正文与结构化 JSON 元数据，含 T1–T4 示例。",
+      "module": "-",
+      "location": "Taskbook-Templates",
+      "entrypoint": "复制模板文件；JSON 供 preflight 示例与模板校验使用",
+      "inputs": "任务信息",
+      "outputs": "填充后的 .md 与对应任务书 JSON",
+      "parameters": "模板变量见各 JSON 的 required_variables / optional_variables。",
+      "environment": "文本；示例 JSON 可被 M01 preflight 校验",
+      "limitations": "限 AET 内部使用。元数据 schema_version 为 2.0。",
+      "version": "2.0",
+      "status": "effective:internal",
+      "tests": [
+        "tests/test_integration.py",
+        "tests/test_checker_v03.py"
+      ],
+      "known_issues": [
+        "部分类别模板内容仍有重叠，未合并。"
+      ],
+      "boundary": "不替代正式任务书签发。"
     },
     {
       "id": "TPL-02",
@@ -453,12 +525,59 @@
       "version": "0.3.2",
       "status": "effective:internal",
       "tests": [
-        "verification/verify_public.py"
+        "verification/check_toolkit.py",
+        "tests/test_checker_v03.py"
       ],
       "known_issues": [
         "模板与 M01 字段的机器校验仅覆盖 JSON 类模板。"
       ],
       "boundary": "不修改历史模板原文（保留在继承说明中）。"
+    },
+    {
+      "id": "VER-01",
+      "name": "L0 骨架与一致性自检",
+      "type": "verification",
+      "purpose": "检查目录骨架、必需文档、模板版本、Skill 结构、注册表同步、版本号一致性、陈旧版本号与缓存残留。",
+      "module": "-",
+      "location": "verification/check_toolkit.py",
+      "entrypoint": "python -B verification/check_toolkit.py [--root DIR]",
+      "inputs": "工程根目录",
+      "outputs": "[OK]/[FAIL]/[WARN] 行与 SUMMARY: PASS=x FAIL=y WARN=z；退出码 0/1",
+      "parameters": "--root 默认为脚本上级目录",
+      "environment": "Python >=3.10，仅标准库",
+      "limitations": "只做静态骨架检查；通过不代表任何功能可用；不替代 L1/L2。",
+      "version": "0.4.1",
+      "status": "verified:l0",
+      "tests": [
+        "tests/test_checker_v03.py"
+      ],
+      "known_issues": [
+        "不解析 docx。"
+      ],
+      "boundary": "只读；不修改工程文件。"
+    },
+    {
+      "id": "VER-02",
+      "name": "L2 真实入口验证脚本",
+      "type": "verification",
+      "purpose": "通过真实子进程执行 AET CLI，覆盖任务书检查、未授权拒绝、预算停止、证据复核、交接与生命周期、范围判定、索引一致性。",
+      "module": "-",
+      "location": "verification/l2_real_entry.py",
+      "entrypoint": "python -B verification/l2_real_entry.py [--root DIR] [--out FILE]",
+      "inputs": "受控临时目录；工程根目录",
+      "outputs": "逐项 PASS/FAIL/SKIP 行、SUMMARY、可选原始 JSON 证据文件；退出码 0/1",
+      "parameters": "--root、--out",
+      "environment": "Python >=3.10，仅标准库；所有写入限于临时目录，结束后清理",
+      "limitations": "真实入口指本机 CLI 子进程，不是多客户端真实 Agent（L3）；不等于独立验收。",
+      "version": "0.3.2",
+      "status": "verified:l2",
+      "tests": [
+        "verification/l2_real_entry.py"
+      ],
+      "known_issues": [
+        "不覆盖图形界面或多模型供应商行为。"
+      ],
+      "boundary": "不修改工程与历史资产；不调用网络。"
     },
     {
       "id": "REG-INDEX",
@@ -476,7 +595,8 @@
       "version": "0.4.1",
       "status": "verified:l1+l2",
       "tests": [
-        "verification/verify_public.py"
+        "tests/test_registry.py",
+        "verification/l2_real_entry.py"
       ],
       "known_issues": [
         "条目状态更新需人工维护，未自动由测试结果生成。"
@@ -494,6 +614,5 @@
     "runtime_verification": "UNVERIFIED",
     "production_use": "NOT_AUTHORIZED",
     "note": "文档集合生效不等于自动化能力通过验收；status 字段仍表示运行加载状态 draft。"
-  },
-  "public_subset_note": "公开子集索引（19 条）：仅含 modules、skills、docs、工程模板集与索引；任务书规范/模板位于 ../Engineering-Task-Templates/，由该目录 LICENSE 管理；tests 字段指向公开验证脚本。"
+  }
 }

@@ -1,0 +1,36 @@
+name: AET V0.41 Public Verification
+
+on:
+  push:
+    paths:
+      - 'projects/AI-Engineering-Toolkit/**'
+      - '.github/workflows/aet-public.yml'
+  pull_request:
+    paths:
+      - 'projects/AI-Engineering-Toolkit/**'
+      - '.github/workflows/aet-public.yml'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ['3.10', '3.12']
+    defaults:
+      run:
+        working-directory: projects/AI-Engineering-Toolkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: L0 static consistency
+        run: python -B verification/check_toolkit.py
+      - name: L1 unit tests
+        run: python -B -m unittest discover -s tests -v
+      - name: L2 real entry checks
+        run: python -B verification/l2_real_entry.py

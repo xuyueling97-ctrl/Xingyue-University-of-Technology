@@ -1,6 +1,7 @@
-# Taskbook-Templates（运行依赖副本）
+# 工程任务书模板库 V2.0 · AET V0.41 内部生效
 
-本目录仅保留 `taskbook.schema.json`，原因是公开版 `modules/preflight.py` 在运行时按相对路径 `Taskbook-Templates/taskbook.schema.json` 读取 Schema（第 560 行），删除会破坏 AET 实际预检功能。
+01 通用、02 调查、03 开发、04 修复、05 协作、06 审计、07 验收、08 恢复。Markdown 用于填写，配对 JSON 为变量目录。填写后按 taskbook.schema.json 生成单任务实例，不能把目录本身作为任务执行。专项业务字段另由人复核。
 
-- 单一公开维护源：`../../Engineering-Task-Templates/Taskbook-Templates/`（规范 V2.0、八类模板、示例与 Schema 完整维护于该目录）。
-- 同步关系：本文件为 `Engineering-Task-Templates/Taskbook-Templates/taskbook.schema.json` 的同字节副本（V2.0，2026-12-21）。更新 Schema 时须同步此副本并核对 SHA-256；本目录不维护其他模板或旧版本。
+从工程根运行 python -B -m modules validate-v2 实例.json --root 工程绝对路径。退出 0 仅表示运行时解析器接受该静态实例。再以 preflight 检查输入和准入。examples 中四份演练不含有效授权，预期运行拒绝。JSON Schema 给出结构约束，时长比较、输入环境及冲突由 Python 复核。
+
+旧 1.0 实例仅可继续静态预检。复制迁移时保持原编号、范围、禁止项、剩余时间、原始截止、证据和模拟标志，补充风险字段，改用外部授权并重新绑定摘要。旧模板原件可按 D01 从历史归档恢复。V2.0 按 J-CLOSE-01—06 限定生效，示例仍不可执行。
