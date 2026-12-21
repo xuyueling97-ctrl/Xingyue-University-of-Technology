@@ -558,6 +558,9 @@ def _contract(document):
     import json
     from hashlib import sha256
     raw = (Path(__file__).resolve().parents[1] / "Taskbook-Templates/taskbook.schema.json").read_bytes()
+    # Git may convert LF to CRLF on Windows checkout; preserve the pinned
+    # contract hash for all other bytes, and validate those same normalized bytes.
+    raw = raw.replace(b"\r\n", b"\n")
     if sha256(raw).hexdigest() != "867808c76f819d790d6c3842679bcdf31684bd37fb90d3b650d95712fab55d84":
         raise ValueError("schema_changed")
     _schema_check(document, json.loads(raw))
