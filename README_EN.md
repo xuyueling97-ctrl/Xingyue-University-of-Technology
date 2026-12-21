@@ -149,3 +149,7 @@ XUT does not promise research funding, employment, formal academic supervision, 
 **Imperfection is acceptable. Dishonesty is not.**
 
 **Known defects may remain, but must not be concealed.**
+
+### External cross-platform reproduction (reported)
+
+An independent Qwen AI investigation dated 2026-12-22 reports Linux / Python 3.13.14: L0 13/13 passed; L1 126 passed, 4 skipped (130 total, no failures reported); L2 22/22 passed. Skip counts may vary by platform. This is external report evidence, not official CI or independently inspected raw logs; it does not establish production readiness.
