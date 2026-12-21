@@ -106,3 +106,7 @@ python -B verification/l2_real_entry.py          # L2 真实子进程入口验�
 - 主要继承来源：`[校内路径]`（V0.2.3 工作树）的 modules、skills、templates、tests、docs 原文、Taskbook 规范/模板、verification、case-studies、examples。
 - 选择性参考并适配：`XUT-INFRA-P0-R1-AET-01` 的 `aet/authz.py`、`aet/auditlog.py`、`aet/paths.py`（仅设计思路与最小函数，重写为只读、无环境绑定实现）。
 - 来源指纹、旧版 AET 保护基线、继承/更新/暂缓清单与最终执行报告：校内过程档案（未随公开版发布）。
+
+### 外部跨平台复现（报告记录）
+
+2026-12-22 千问 AI 外部独立调查报告记载：Linux / Python 3.13.14，L0 13/13 通过；L1 共130项，126项通过、4项跳过（报告无失败）；L2 22/22 通过。跳过数量可能因平台而异。此为外部报告证据，非官方 CI 结果，原始运行日志未独立回读，不代表生产能力已验证。
