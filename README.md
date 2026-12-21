@@ -42,7 +42,9 @@
 
 ## 独立研究 · Independent research
 
-[AI Prompt Manager 独立研究](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research) 单独维护。[001-enadorry](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/README.md) 在固定的 Qwen Image 2.1 Turbo 文生图流程中比较原文、精简和重构提示词的生成效果。原始角色插画提示词作者为 enadorry。研究资料按原作者许可公开，商业使用及第三方再授权须另获许可。
+[AI Prompt Manager 独立研究](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research) 单独维护。
+
+[001-enadorry](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/README.md) 在固定的 Qwen Image 2.1 Turbo 文生图流程中比较原文、精简和重构提示词的生成效果。原始角色插画提示词作者为 enadorry。研究资料按原作者许可公开，商业使用及第三方再授权须另获许可。
 
 [中文报告](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/reports/report-zh.pdf) · [日本語レポート](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/reports/report-ja.pdf) · [署名与授权](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/CREDITS.md) · [SHA-256](https://github.com/xuyueling97-ctrl/AI-Prompt-Manager-Research/blob/main/cases/001-enadorry/manifest.sha256)
 
