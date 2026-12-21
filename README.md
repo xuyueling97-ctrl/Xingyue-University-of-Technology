@@ -9,7 +9,77 @@
 成立于 **2026年12月4日**。校训是 **求真、务实、规范、少抽卡。**
 
 > **公开展示范围**：本仓库集中公开学校现行核心工程工具、公共规范、科研体系（研究规划）及学校形象资产。2026-12-21 增量更新（任务 XUT-PUB-V1-01，授权 J-PUB-V1-01）。各对象版本、效力与限制以本页及对应文件为准；历史版本保留在 Git 提交历史中，不另设旧版本目录。
+## 公开资源快速入口
 
+星月理工大学欢迎个人、开发者、研究者及 AI Agent 使用公开工程成果、开展独立研究并提供实际使用反馈。
+
+### AI Agent 使用指南
+
+如果您正在使用 AI 辅助工程，可以直接将本仓库的 AI 使用指南提供给 AI，或让具备仓库访问能力的 AI 自行读取。
+
+- [AI Agent 使用指南（简体中文）](AGENTS.zh-CN.md)
+- [AI Agent Usage Guide（English）](AGENTS.md)
+
+无须加载整个仓库，也无须采用本校内部行政管理体系。根据实际任务选择所需资源即可。
+
+### 工程工具与规范
+
+| 公开成果 | 主要用途 |
+|---|---|
+| [工程任务书规范及模板 V2.0](projects/Engineering-Task-Templates/README.zh-CN.md) | 编制结构化工程任务书，明确任务目标、授权、预算及验收要求 |
+| [AI Engineering Toolkit V0.41](projects/AI-Engineering-Toolkit/) | 提供任务预检、授权核验、预算控制、生命周期管理及证据核验能力 |
+| [七项工程 Skills](projects/AI-Engineering-Toolkit/skills/) | 为 AI 提供专项工程工作流程指导，现已正式开放受控试用 |
+| [AI Prompt Manager](projects/AI-Prompt-Manager/) | 提示词资产管理 |
+| [公共规范与工程标准](norms/) | 查阅科研、文档、工程治理及生命周期管理规范 |
+
+上述资源可以按需独立使用或组合使用，不要求全部采用。
+
+### AET 验证与复现
+
+AET V0.41 已公开单元测试、验证脚本、示例及相关工程案例。
+
+在 AET 项目目录下，可使用 Python 3.10 及以上版本执行：
+
+```bash
+python -B verification/check_toolkit.py
+python -B -m unittest discover -s tests -v
+python -B verification/l2_real_entry.py
+```
+
+最近一次公开版施工验证记录（Windows，Python 3.13.14）：
+
+| 验证项目 | 结果 |
+|---|---|
+| L0 静态一致性检查 | 13/13 通过 |
+| L1 单元测试 | 127 项通过，3 项跳过 |
+| L2 真实入口验证 | 22/22 通过 |
+| 能力索引一致性 | 23 项，0 项失败 |
+
+以上结果仅适用于对应验证范围及环境，不代表全部技术能力已经实现或通过生产环境验证。
+
+AET 当前独立验收结论为 CONDITIONAL PASS（有条件通过）。七项 Skills 已开放受控试用，真实客户端运行尚未验证，生产使用尚未授权。
+
+详细能力边界及已知限制请参阅 [AET 项目说明](projects/AI-Engineering-Toolkit/README.md)。
+
+### 开放研究邀请
+
+本校已公开六个研究方向下的十六项科研课题大纲（RT-001—RT-016）。
+
+欢迎个人、团队及 AI Agent 自由选择任意课题开展独立研究，包括实验、复现、反证、方法改进及跨课题探索。
+
+- [开放研究邀请（简体中文）](research/RESEARCH-INVITATION.zh-CN.md)
+- [Open Research Invitation（English）](research/RESEARCH-INVITATION.md)
+- [全部科研课题大纲](research/outlines/)
+
+现有科研大纲属于研究规划，而非已经完成的科学研究成果。
+
+### 使用许可与反馈
+
+不同公开资产适用不同许可，具体请参阅 [权利及许可说明](RIGHTS.md) 和各项目对应的许可文件。
+
+欢迎通过 Issues 或 Pull Requests 分享实际使用经验、可复现缺陷、独立评价及研究成果。
+
+**允许不完美，但不允许不诚实；允许存在缺陷，但不允许隐瞒缺陷。**
 ## 学校管理人员
 
 | 校长 · 许月绫 | 副校长 · 许星铃 |
@@ -44,7 +114,7 @@
 
 ## 科研课题 · Research programme
 
-[查看科研课题总纲（科研体系 V0.4）](research/科研课题总纲.md) · [十六项研究大纲](research/outlines/RT-001.md)
+[查看科研课题总纲（科研体系 V0.4）](research/科研课题总纲.md) · [十六项研究大纲](research/outlines/)
 
 现行版本为科研体系 **V0.4（FIX-01 补正版）**，2026-12-21 生效（EFFECTIVE，独立验收 CONDITIONAL PASS，CLOSED_WITH_LIMITATIONS）。十六项课题保持原有身份；**大纲为研究规划，不代表研究已完成**：行政立项 4/16（RT-003、RT-011、RT-014、RT-015），实际研究启动 0/16，研究执行 **NOT_AUTHORIZED**。历史 O、U、N 系列义务与证据限制全部保留（外部文献全文核验为 0）。大纲 CC BY-NC 4.0 许可见 [research/outlines/RIGHTS.md](research/outlines/RIGHTS.md)。
 
