@@ -1,3 +1,11 @@
+# AET V0.42 · 0.4.2 · EFFECTIVE（公开版）
+
+> 公开版发布基线：AET V0.42（0.4.2）EFFECTIVE，J-AET-V042-CLOSE-01（2026-12-22）；前版 V0.41 已归档，历史基线 0.3.2。许可：PolyForm Noncommercial 1.0.0（个人允许，商业另授权；历史 MIT/CC BY 4.0 授权不追溯撤销）。
+>
+> **保留限制**：FT14 BLOCKED；M09 为 S2+ 非 OS 级强制隔离；M08 为启发式检测；M07 兼容模式继承限制、严格模式依赖可信宿主；Skills 运行 UNVERIFIED；生产 NOT_AUTHORIZED；跨模型 UNKNOWN；L1 继承 2 项错误、L2 继承 3 项失败；自动版本恢复能力存在已知缺陷；前序独立验收证据限制继续保留。正式发布不代表全面安全认证。
+
+---
+
 # AET V0.41 · 0.4.1 · EFFECTIVE
 
 > （注：`历史版本/` 目录已统一归入 `99_归档中心/AI-Engineering-Toolkit/`；AET 内冻结 JSON 中的旧相对路径不改写，按映射解释）

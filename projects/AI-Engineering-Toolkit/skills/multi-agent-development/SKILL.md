@@ -174,7 +174,7 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 - 真实案例：../../case-studies/case-007-cross-session-handoff.md（多轮代理成果跨会话整合）
 - 真实案例：../../case-studies/case-012-provider-param-incompatibility.md（供应商参数互不兼容、父子继承与并发分诊证据）
 - 候选案例：../../case-studies/case-013-write-isolation-violation.md（写入隔离风险模型与恢复纪律；待补现场证据）
-- 专项审计：`D:\AI-Workspace\Docs\多模型工具链兼容性专项审计_2026-11-30.md` §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
+- 专项审计：`[本机路径]\Docs\多模型工具链兼容性专项审计_2026-11-30.md` §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
 
 ### 公共模块用法（V0.41 校核）
 

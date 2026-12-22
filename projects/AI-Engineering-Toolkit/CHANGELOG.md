@@ -1,3 +1,12 @@
+# 0.4.2 EFFECTIVE · V0.42 · 2026-12-22（公开版）
+
+- 增量同步 V0.42 正式版核心修订：DEF-01 修复（M07 approval_text/HMAC 绑定 + strict 模式，向后兼容）；新增 M08 injection_guard（不可信内容标记 + 启发式注入检测）、M09 enforced_entry（单一受控执行入口，S2+ 非 OS 沙箱）；environment.exact_path 兼容 Python 3.13。
+- 能力索引增至 25 条（MOD-M08/MOD-M09）；新增 tests/test_v042_modules.py（15 项）。
+- 保留限制：FT14 BLOCKED、M09 非 OS 沙箱、M08 启发式、生产 NOT_AUTHORIZED、跨模型 UNKNOWN、L1 2 项继承 error、L2 3 项继承 FAIL、自动版本恢复已知缺陷、前序独立验收证据限制。
+- 许可体系不变：PolyForm Noncommercial 1.0.0；历史 MIT / CC BY 4.0 授权不追溯撤销。
+
+---
+
 # 0.4.1 EFFECTIVE · V0.41 · 2026-12-21
 
 ## Skills 正式开放试用状态同步公开版 · 2026-12-22 · J-AET-SKILL-TRIAL-01-SUP-01

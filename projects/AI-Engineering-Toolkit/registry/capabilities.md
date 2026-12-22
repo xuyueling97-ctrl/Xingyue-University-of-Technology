@@ -2,7 +2,7 @@
 
 > 本文件由 `registry/capabilities.json` 生成；修改请改 JSON 后运行 `python -B -m registry write-doc`，`verify` 会检查两者一致。
 
-schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
+schema_version：1.0 ｜ 条目数：25 ｜ 索引语义版本：0.4.2
 
 状态说明：`verified:l0+l1+l2` 有静态、单元与真实子进程证据；`verified:l1+l2` 有单元与真实子进程证据；`released:AUTHORIZED_FOR_TRIAL` 为文档 RELEASED、获准受控试用，运行验证与生产授权以条目字段为准；`draft:*` 为候选，未获验收或未真实加载；`candidate:*` 为规范候选稿，未正式生效。任何 `verified` 只覆盖已列出的测试，不替代独立验收（原则 P1、P7）。
 
@@ -33,6 +33,8 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 | VER-01 | verification | L0 骨架与一致性自检 | verified:l0 | verification/check_toolkit.py | python -B verification/check_toolkit.py [--root DIR] |
 | VER-02 | verification | L2 真实入口验证脚本 | verified:l2 | verification/l2_real_entry.py | python -B verification/l2_real_entry.py [--root DIR] [--out FILE] |
 | REG-INDEX | index | 能力索引查询与一致性核验 | verified:l1+l2 | registry/capabilities.json | python -B -m registry list\|show <ID>\|search <term>\|verify\|write-doc |
+| MOD-M08 | module | injection_guard 不可信内容标记与注入检测 | candidate:tested | modules/injection_guard.py | import modules.injection_guard（库调用）；无独立 CLI |
+| MOD-M09 | module | enforced_entry 单一受控执行入口 | candidate:tested | modules/enforced_entry.py | import modules.enforced_entry（库调用）；无独立 CLI |
 
 ## 条目明细
 
@@ -495,3 +497,43 @@ schema_version：1.0 ｜ 条目数：23 ｜ 索引语义版本：0.4.1
 - **tests**：tests/test_registry.py；verification/l2_real_entry.py
 - **known_issues**：条目状态更新需人工维护，未自动由测试结果生成。
 - **boundary**：只读查询；write-doc 仅重写 registry/capabilities.md。
+
+### MOD-M08 — injection_guard 不可信内容标记与注入检测
+
+- **id**：MOD-M08
+- **name**：injection_guard 不可信内容标记与注入检测
+- **type**：module
+- **purpose**：对外部文本做不可信来源标记，并以可审计的启发式模式检测提示词注入（忽略先前指令、角色覆盖、工具调用诱导、伪造授权等），在文本影响工具决策前给出结构化判定。
+- **module**：modules.injection_guard:mark_untrusted,detect_injection,check_tool_output
+- **location**：modules/injection_guard.py
+- **entrypoint**：import modules.injection_guard（库调用）；无独立 CLI
+- **inputs**：文本字符串；可选 policy（阈值与阻断集）。
+- **outputs**：mark_untrusted 返回带 trust/source/marker 的字典；detect_injection 返回 decision(benign/suspicious/malicious)/blocked/score/matches/reasons。
+- **parameters**：detect_injection(text, *, policy=None)；check_tool_output(text, *, policy=None)。
+- **environment**：Python >=3.10，仅标准库
+- **limitations**：启发式模式匹配，非语义保证；强混淆/编码/新型注入可能漏检；不做工具调用、不改文件；不替代模型判断。
+- **version**：0.4.2
+- **status**：candidate:tested
+- **tests**：tests/test_v042_modules.py
+- **known_issues**：模式集需随攻防演进维护。
+- **boundary**：只读、纯函数；不执行任何工具或文件操作。
+
+### MOD-M09 — enforced_entry 单一受控执行入口
+
+- **id**：MOD-M09
+- **name**：enforced_entry 单一受控执行入口
+- **type**：module
+- **purpose**：为文件写入提供唯一受控入口，强制通过 ScopePolicy（可选 M07 授权判定）后才调用宿主的写入回调，收窄 V0.41 的“可选调用点”缺口。
+- **module**：modules.enforced_entry:EnforcedExecutor
+- **location**：modules/enforced_entry.py
+- **entrypoint**：import modules.enforced_entry（库调用）；无独立 CLI
+- **inputs**：ScopePolicy；可选 authorization_decision；write(target,data,operation,invoke)。
+- **outputs**：结构化 executed/blocked/reason/scope/sha256；事件日志。
+- **parameters**：EnforcedExecutor(policy, *, authorization_decision=None, emit=None)。
+- **environment**：Python >=3.10，仅标准库
+- **limitations**：进程内协作式闸门（S2+），非 OS 沙箱；绕过本执行器的直接 open()/os 写入无法阻止；S3 需宿主 OS 权限/隔离。禁止宣传为 S3。
+- **version**：0.4.2
+- **status**：candidate:tested
+- **tests**：tests/test_v042_modules.py
+- **known_issues**：需宿主把所有写入路由到本执行器并配合 OS 权限。
+- **boundary**：模块自身不做 I/O；实际写入由宿主 invoke 回调执行。

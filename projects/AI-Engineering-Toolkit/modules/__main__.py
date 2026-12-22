@@ -61,6 +61,10 @@ def main(argv=None):
     authz.add_argument("--stage")
     authz.add_argument("--operation")
     authz.add_argument("--target")
+    authz.add_argument("--strict-approval", action="store_true",
+                       help="V0.42: require verifiable approval binding before ALLOWED")
+    authz.add_argument("--approval-key-file", type=Path,
+                       help="V0.42: file holding the host-held HMAC key for approval binding")
     env = commands.add_parser("environment", help="survey the local runtime read-only")
     env.add_argument("--python-min", default="3.10")
     env.add_argument("--probe-tool", action="append", default=[])
@@ -114,9 +118,13 @@ def main(argv=None):
             anchor = _load(args.anchor) if args.anchor else None
             revocation = _load(args.revocation) if args.revocation else None
             now = time.time() if args.now is None else args.now
+            approval_key = None
+            if args.approval_key_file:
+                approval_key = args.approval_key_file.read_text(encoding="utf-8")
             result = evaluate_authorization(record, anchor, now=now, stage=args.stage,
                                             operation=args.operation, target=args.target,
-                                            revocation=revocation)
+                                            revocation=revocation, approval_key=approval_key,
+                                            strict_approval=args.strict_approval)
             code = {"ALLOWED": 0, "DENIED": 1, "UNVERIFIED": 3}[result["status"]]
         elif args.command == "environment":
             parts = args.python_min.split(".")

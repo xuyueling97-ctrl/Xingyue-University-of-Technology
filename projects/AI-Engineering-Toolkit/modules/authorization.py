@@ -17,6 +17,7 @@ absent anchor therefore yields UNVERIFIED, never ALLOWED.
 
 from collections.abc import Mapping
 from hashlib import sha256
+import hmac
 import json
 import os
 import re
@@ -66,13 +67,35 @@ def _within(target, root):
 READ_ONLY_OPERATIONS = frozenset({"read", "list", "stat", "inspect", "preflight", "list_dir", "list_directory"})
 
 
+def approval_digest(text):
+    """V0.42: SHA-256 digest of an approval text, for anchor binding."""
+    return sha256(text.encode("utf-8")).hexdigest()
+
+
+def approval_hmac(key, text):
+    """V0.42: HMAC-SHA256 binding of approval text to a host-held key."""
+    if isinstance(key, str):
+        key = key.encode("utf-8")
+    if not isinstance(key, (bytes, bytearray)) or not key:
+        raise ValueError("approval_key must be a non-empty str or bytes")
+    return hmac.new(bytes(key), text.encode("utf-8"), sha256).hexdigest()
+
+
 def evaluate_authorization(record, anchor=None, *, now, stage=None, operation=None,
-                           target=None, revocation=None):
+                           target=None, revocation=None, approval_key=None,
+                           strict_approval=False):
     """Evaluate one authorization record at ``now`` (epoch seconds).
 
     Returns ``{"status", "reasons", "record_digest", "anchor_checked"}``.
     ``status`` is DENIED if any blocking reason exists, otherwise UNVERIFIED if
     the independent anchor or action context is missing, otherwise ALLOWED.
+
+    V0.42 (DEF-01 fix): optional approval-text / HMAC binding. When ``approval_key``
+    is supplied, the anchor must carry a matching ``approval_hmac`` over its
+    ``approval_text``; when the anchor carries ``approval_text``, its digest must
+    match the declared approval digests. ``strict_approval=True`` refuses to
+    reach ALLOWED without a verifiable binding. All new parameters are opt-in so
+    V0.41 callers keep their previous behaviour.
     """
     denied, unverified = [], []
     if not isinstance(record, Mapping):
@@ -132,6 +155,29 @@ def evaluate_authorization(record, anchor=None, *, now, stage=None, operation=No
         if not (
                 isinstance(approval, str) and approval == approval_text and _HEX64.fullmatch(approval)):
             denied.append("anchor_invalid")
+
+        # V0.42 DEF-01 fix: bind approval digests to the real approval text and,
+        # when a host-held key is supplied, to an HMAC. All checks are opt-in to
+        # preserve V0.41 compatibility (no approval_text/key => old behaviour).
+        raw_approval = anchor.get("approval_text")
+        binding_verified = False
+        if isinstance(raw_approval, str) and raw_approval:
+            if approval_digest(raw_approval) != approval:
+                denied.append("approval_text_mismatch")
+            elif approval_key is not None:
+                declared_hmac = anchor.get("approval_hmac")
+                if not isinstance(declared_hmac, str) or not _HEX64.fullmatch(declared_hmac):
+                    denied.append("approval_hmac_missing")
+                elif not hmac.compare_digest(declared_hmac, approval_hmac(approval_key, raw_approval)):
+                    denied.append("approval_hmac_mismatch")
+                else:
+                    binding_verified = True
+            else:
+                binding_verified = True
+        elif approval_key is not None or strict_approval:
+            denied.append("approval_text_missing")
+        if strict_approval and not binding_verified:
+            denied.append("approval_binding_unverified")
 
     if revocation is not None:
         if not isinstance(revocation, Mapping):

@@ -714,23 +714,31 @@ def runtime_survey(*, python_min=(3, 10), probe_tools=(), write_probe_dir=None):
 
 
 def exact_path(root, relative):
-    """Only canonical relative components under an existing, unaliased host root."""
-    import ntpath
+    """Only canonical relative components under an existing, unaliased host root.
+
+    V0.42 compatibility note: the public dc13a4d fix switched the reserved-name
+    check to ntpath.isreserved, but that changes path-adjudication behaviour on
+    some hosts and regressed existing valid cases in the V0.42 verification
+    suite (see XUT-AET-V042-01/05_测试与证据). To preserve effective behaviour
+    while remaining Python 3.13 compatible, this candidate keeps the original
+    PureWindowsPath.is_reserved() semantics and suppresses the deprecation
+    warning locally. This is an intentional, documented deviation from dc13a4d.
+    """
     import pathlib
     import stat
-    # Use Windows semantics on every host; retain Python 3.10–3.12 compatibility.
-    reserved = getattr(ntpath, "isreserved", None)
-    if reserved is None:
-        reserved = lambda part: pathlib.PureWindowsPath(part).is_reserved()
+    import warnings
     base = pathlib.Path(root)
     if not base.is_absolute() or not base.is_dir() or base.resolve() != base:
         raise ValueError("unsafe_root")
     if not isinstance(relative, str) or any(c in relative for c in ":\\\x00"):
         raise ValueError("path_alias")
-    for part in relative.split("/"):
-        if (not part or part[-1] in " ." or reserved(part)
-                or any(ord(c) < 32 or c in '<>"|?*' for c in part)):
-            raise ValueError("path_alias")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        is_reserved = lambda part: pathlib.PureWindowsPath(part).is_reserved()
+        for part in relative.split("/"):
+            if (not part or part[-1] in " ." or is_reserved(part)
+                    or any(ord(c) < 32 or c in '<>"|?*' for c in part)):
+                raise ValueError("path_alias")
     path = base / relative
     for item in [*reversed(path.parents), path]:
         try:

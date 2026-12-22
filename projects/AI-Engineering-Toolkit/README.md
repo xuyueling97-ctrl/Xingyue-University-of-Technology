@@ -1,3 +1,9 @@
+# AET V0.42 · 0.4.2 · EFFECTIVE（公开版）
+
+> V0.42 公开版新增 M08 injection_guard、M09 enforced_entry（S2+，非 OS 沙箱）、M07 审批文本/HMAC 绑定；详见 [STATE.md](STATE.md) 与 [CHANGELOG.md](CHANGELOG.md)。许可：PolyForm Noncommercial 1.0.0（个人允许，商业另授权），历史授权不追溯撤销。保留全部已知限制，非正式安全认证或生产授权。
+
+---
+
 # AET V0.41 · 0.4.1 · EFFECTIVE
 
 > （注：`历史版本/` 目录已统一归入 `99_归档中心/AI-Engineering-Toolkit/`；AET 内冻结 JSON 中的旧相对路径不改写，按映射解释）

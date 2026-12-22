@@ -1,6 +1,8 @@
-# 公共模块 V0.41（限定生效）
+# 公共模块 V0.42（EFFECTIVE 公开版）
 
-## V0.41 使用边界
+## V0.41 使用边界（继续适用）
+
+> V0.42 新增：M08 injection_guard、M09 enforced_entry（S2+ 非 OS 沙箱）；M07 增加 approval_text/HMAC 绑定与 strict_approval 模式（默认关闭，向后兼容）。
 
 - preflight 的 ok、eligible 和 ready 保留原静态语义。目标路径用 task.target 明示，outputs 仅描述产物。运行准入有阻断退出 1，输入解析错误退出 2，未核验退出 3。即使声明已批准也需宿主核实独立授权、环境、预算和停止条件。
 - M07 受保护对象及下级一律拒绝。上级仅放行授权内的非递归 read、list、stat、inspect、preflight、list_dir、list_directory，其他或未指定操作拒绝并返回 protected_ancestor。宿主必须如实绑定操作和每个源、目标路径，逐个检查，不得用只读标识包装写入或递归访问。需阶段、操作、目标及含任务号、引用、授权摘要和两个相符批准摘要的独立锚。相对路径以调用时工作目录为基准，建议传绝对路径。授权有效区间左闭右开。额度声明不扣账。任务书分钟换算为预算秒，absolute_deadline_epoch 与 deadline_epoch 均为 Unix 秒。到点拒绝新租约，宿主负责终止。
@@ -28,6 +30,9 @@ python -B -m unittest discover -s tests -p "test_*.py"
 | M05 `environment` | `check_path`、`decode_text`、`validate_model_params`、`classify_error`、`query_process_identity`、`verify_process_identity`、`runtime_survey`；CLI `python -B -m modules environment [--python-min X.Y] [--probe-tool NAME] [--write-dir DIR]` | 路径/编码校验、错误分类、只读进程身份核对、运行环境调查（OS/Python/工具存在性/临时目录写探针）；不安装工具、不改系统配置；进程核对存在 TOCTOU 窗口 |
 | M06 `audit` | `EventLog(path=None, identities=(), chained=False)`、`redact`、`register_evidence`、`verify_evidence`、`build_manifest`、`verify_manifest`、`compare_manifests`、`verify_chain`、`compare_samples`、`summarize`；CLI `python -B -m modules verify-evidence <record.json>` | 结构化事件、模式脱敏、证据摘要登记/复核、文件清单 SHA-256 与差异、`chained=True` 时 seq/prev_hash/entry_hash 哈希链；`TRUST_LEVELS` 说明证据强度。哈希仅防误改，不防有写权限者整体重写 |
 | M07 `authorization` | `evaluate_authorization(record, *, anchor=None, revocation=None, now=None, stage=None, operation=None, target=None)`、`record_digest(record)`；CLI `python -B -m modules authorization <record.json> [--anchor A] [--revocation R] [--now E] [--stage S] [--operation O] [--target T]` | 只读核验授权记录的摘要、锚、时间窗、阶段/操作、解析后路径根与保护对象；返回 ALLOWED / DENIED / UNVERIFIED；**缺独立锚一律 UNVERIFIED（退出 3）**；不验证批准原件来源、不写信任根、不继承历史授权（设计思路选择性继承自 AET-MIN `authz.py`，已重写去除环境绑定） |
+
+| M08 `injection_guard` | `mark_untrusted(text, source)`、`detect_injection(text, *, policy=None)`、`check_tool_output(text, *, policy=None)` | 不可信内容标记 + 启发式注入模式检测；非语义保证，可能漏检；纯函数，不执行工具、不改文件 |
+| M09 `enforced_entry` | `EnforcedExecutor(policy, *, authorization_decision=None, emit=None)`；`write(target, data, *, operation, invoke)` | 单一受控写入入口，强制 ScopePolicy 后调用宿主回调；S2+ 进程内协作式，非 OS 沙箱，绕过入口无法阻止 |
 
 ## 依赖与边界
 

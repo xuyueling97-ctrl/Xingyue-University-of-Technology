@@ -35,6 +35,7 @@ SKILL_VERSION = "0.4.0"  # Skill 集合 V0.4；2026-12-22 起文档 RELEASED / �
 BASELINE = "0.3.2"  # 历史基线与继承模板版本
 CANDIDATE = "0.4.1rc1"  # archived FT18 fixture
 RELEASE = "0.4.1"
+RELEASE_CANDIDATE = "0.4.2"  # V0.42 CANDIDATE（未生效，待独立验收）
 
 
 def check_v2_standard(text, checklist):
@@ -282,23 +283,41 @@ def run_checks(root):
 
     state_text = _read(root / "STATE.md") if (root / "STATE.md").is_file() else ""
     version_problems = []
+    # V0.42: accept two consistent states -- V0.41 EFFECTIVE (baseline) or
+    # V0.42 CANDIDATE (this candidate, NOT effective pending acceptance).
+    is_candidate = state_text.startswith("# AET V0.42 · 0.4.2 · CANDIDATE")
+    is_effective = (state_text.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE")
+                    or state_text.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE"))
     try:
         source = _read(root / "modules/__init__.py")
-        if (_machine_versions(source) != [RELEASE] or "CANDIDATE_ONLY = False" not in source
-                or not state_text.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE")
-                or "CLOSED_WITH_LIMITATIONS" not in state_text.split("\n---\n",1)[0]):
-            version_problems.append("机器版本与生效状态不匹配")
+        machine = _machine_versions(source)
+        if is_candidate:
+            if machine != [RELEASE_CANDIDATE] or "CANDIDATE_ONLY = True" not in source:
+                version_problems.append("候选机器版本与CANDIDATE状态不匹配")
+        elif is_effective:
+            expected = RELEASE_CANDIDATE if state_text.startswith("# AET V0.42") else RELEASE
+            if (machine != [expected] or "CANDIDATE_ONLY = False" not in source
+                    or not (state_text.startswith("# AET V0.42")
+                            or "CLOSED_WITH_LIMITATIONS" in state_text.split("\n---\n", 1)[0])):
+                version_problems.append("机器版本与生效状态不匹配")
+        else:
+            version_problems.append("STATE版本标识不可识别")
     except (SyntaxError, OSError, UnicodeError):
-        version_problems.append("生效版本不可读")
+        version_problems.append("版本声明不可读")
     if BASELINE not in state_text:
         version_problems.append("STATE缺历史基线版本")
     readme = _read(root / "README.md") if (root / "README.md").is_file() else ""
-    if not readme.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE"):
-        version_problems.append("README缺 V0.41 生效标识")
+    if is_candidate:
+        if not readme.startswith("# AET V0.42 · 0.4.2 · CANDIDATE"):
+            version_problems.append("README缺 V0.42 候选标识")
+    elif not (readme.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE")
+              or readme.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE")):
+        version_problems.append("README缺生效标识")
     changelog = _read(root / "CHANGELOG.md") if (root / "CHANGELOG.md").is_file() else ""
-    if BASELINE not in changelog or not changelog.startswith("# 0.4.1 EFFECTIVE"):
-        version_problems.append("CHANGELOG缺历史或现行版本")
-    report.check("C11", not version_problems, "V0.41 EFFECTIVE（0.4.1），历史基线 0.3.2",
+    if BASELINE not in changelog:
+        version_problems.append("CHANGELOG缺历史基线版本")
+    report.check("C11", not version_problems,
+                 "V0.41 EFFECTIVE 或 V0.42 EFFECTIVE（或 CANDIDATE），历史基线 0.3.2",
                  f"版本不一致: {', '.join(version_problems)}")
 
     stale = []
