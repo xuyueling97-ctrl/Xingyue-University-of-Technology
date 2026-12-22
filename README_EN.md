@@ -36,7 +36,7 @@ Select resources according to the actual task and its risks.
 | Project | Version | Purpose |
 |---|---|---|
 | [Engineering Task Templates](projects/Engineering-Task-Templates/README.md) | V2.0 | Structured task specifications, authorization boundaries, resource budgets, and acceptance requirements |
-| [AI Engineering Toolkit](projects/AI-Engineering-Toolkit/README_EN.md) | V0.41 | Task preflight, authorization verification, execution budgets, lifecycle management, and evidence verification |
+| [AI Engineering Toolkit](projects/AI-Engineering-Toolkit/README_EN.md) | V0.42 | Task preflight, authorization verification (approval-text/HMAC binding), heuristic injection detection, single enforced execution entry, execution budgets, lifecycle management, and evidence verification |
 | [Engineering Skills](projects/AI-Engineering-Toolkit/skills/) | V0.4 | Seven specialized engineering workflows released for controlled trial use |
 | [AI Prompt Manager](projects/AI-Prompt-Manager/README.md) | 0.1.0 | Prompt asset management |
 | [Public Norms](norms/) | Multiple | Research, documentation, engineering governance, and lifecycle standards |
@@ -45,7 +45,7 @@ These resources may be used independently or in combination.
 
 ## AI Engineering Toolkit
 
-AET V0.41 is a lightweight, standard-library Python toolkit for controlled AI-assisted engineering.
+AET V0.42 is a lightweight, standard-library Python toolkit for controlled AI-assisted engineering. Retained limitations: FT14 BLOCKED; M09 is a cooperative S2+ entry point, not an OS sandbox; M08 is heuristic detection; production use NOT_AUTHORIZED; cross-model applicability UNKNOWN.
 
 It provides engineering modules, capability indexes, task specification resources, templates, examples, verification scripts, tests, and case studies.
 

@@ -67,7 +67,7 @@ Location:
 
 `projects/AI-Engineering-Toolkit/`
 
-Current baseline: AET V0.41 (0.4.1).
+Current baseline: AET V0.42 (0.4.2). M09 is a cooperative S2+ entry point, not an OS sandbox; M08 is heuristic detection; FT14 BLOCKED; production use NOT_AUTHORIZED.
 
 Read `README_EN.md` and `registry/capabilities.md` for usage instructions and capability boundaries.
 

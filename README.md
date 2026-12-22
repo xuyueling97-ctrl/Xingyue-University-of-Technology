@@ -27,7 +27,7 @@
 | 公开成果 | 主要用途 |
 |---|---|
 | [工程任务书规范及模板 V2.0](projects/Engineering-Task-Templates/README.zh-CN.md) | 编制结构化工程任务书，明确任务目标、授权、预算及验收要求 |
-| [AI Engineering Toolkit V0.41](projects/AI-Engineering-Toolkit/) | 提供任务预检、授权核验、预算控制、生命周期管理及证据核验能力 |
+| [AI Engineering Toolkit V0.42](projects/AI-Engineering-Toolkit/) | 提供任务预检、授权核验（含审批文本/HMAC 绑定）、不可信内容注入检测、单一受控执行入口、预算控制、生命周期管理及证据核验能力 |
 | [七项工程 Skills](projects/AI-Engineering-Toolkit/skills/) | 为 AI 提供专项工程工作流程指导，现已正式开放受控试用 |
 | [AI Prompt Manager](projects/AI-Prompt-Manager/) | 提示词资产管理 |
 | [公共规范与工程标准](norms/) | 查阅科研、文档、工程治理及生命周期管理规范 |
@@ -36,7 +36,7 @@
 
 ### AET 验证与复现
 
-AET V0.41 已公开单元测试、验证脚本、示例及相关工程案例。
+AET V0.42 已公开单元测试、验证脚本、示例及相关工程案例。
 
 在 AET 项目目录下，可使用 Python 3.10 及以上版本执行：
 
@@ -123,7 +123,7 @@ AET 当前独立验收结论为 CONDITIONAL PASS（有条件通过）。七项 S
 | 公开成果 | 入口 | 版本 | 适用范围与许可 |
 |---|---|---|---|
 | 工程任务书规范与模板 | [中文](projects/Engineering-Task-Templates/README.zh-CN.md) · [English](projects/Engineering-Task-Templates/README.md) | V2.0 | CC BY-NC 4.0（商业使用另行授权） |
-| AI Engineering Toolkit 有限公开版 | [中文](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) | V0.41（0.4.1） | 代码/Skills：PolyForm Noncommercial 1.0.0；文档/模板：CC BY-NC 4.0 |
+| AI Engineering Toolkit 有限公开版 | [中文](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) | V0.42（0.4.2） | 代码/Skills：PolyForm Noncommercial 1.0.0；文档/模板：CC BY-NC 4.0 |
 | AI Prompt Manager | [中文](projects/AI-Prompt-Manager/README.zh-CN.md) · [English](projects/AI-Prompt-Manager/README.md) | 0.1.0 | MIT（历史既有许可，继续有效） |
 | 四鱼同考 · 提示词对比 001 | [中文](experiments/Prompt-Comparison-001/README.md) | 001 | [专项说明](experiments/Prompt-Comparison-001/RIGHTS.md)（不另授开放许可） |
 
@@ -133,9 +133,9 @@ AET 当前独立验收结论为 CONDITIONAL PASS（有条件通过）。七项 S
 
 [中文指南](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](projects/AI-Engineering-Toolkit/skills/skill-index.json) · [能力索引](projects/AI-Engineering-Toolkit/registry/capabilities.md)
 
-含 7 个标准库 Python 模块（M01—M07）、七项工程 Skills（集合 V0.4，内部 0.4.0，`status: released`，试用授权 `AUTHORIZED_FOR_TRIAL`，2026-12-22 起正式开放试用）、九份工程与交付模板、能力索引及公开验证脚本。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
+含 9 个标准库 Python 模块（M01—M09；V0.42 新增 M08 `injection_guard` 启发式注入检测、M09 `enforced_entry` 单一受控执行入口，并为 M07 增加审批文本/HMAC 绑定与严格模式）、七项工程 Skills（集合 V0.4，内部 0.4.0，`status: released`，试用授权 `AUTHORIZED_FOR_TRIAL`，2026-12-22 起正式开放试用）、九份工程与交付模板、能力索引（25 条目）及公开验证脚本。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
 
-**重要限制（请勿写成已验证）**：AET V0.41 独立验收 **CONDITIONAL PASS**，专项 CLOSED_WITH_LIMITATIONS，限校内按已验证能力使用。FT14 **BLOCKED**；AT19 限定通过；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**。Skills 已开放受控试用（文档 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL），但真实客户端加载及运行 **UNVERIFIED**，生产使用 **NOT_AUTHORIZED**；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用。
+**重要限制（请勿写成已验证）**：AET V0.42（0.4.2）EFFECTIVE（J-AET-V042-CLOSE-01，前序 CONDITIONAL PASS）。FT14 **BLOCKED**；**M09 非 OS 级强制隔离（S2+，非沙箱）**；**M08 为启发式检测，不保证覆盖全部不可信输入**；M07 兼容模式保留继承限制、严格模式依赖可信宿主；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**；自动版本恢复能力存在已知缺陷。Skills 已开放受控试用（文档 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL），但真实客户端加载及运行 **UNVERIFIED**，生产使用 **NOT_AUTHORIZED**；跨模型适用性 **UNKNOWN**；公开版 L2 继承 1 项失败、verify_public.py 含 8 项继承的过期检查断言，均如实保留；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用或全面安全认证。
 
 ## 独立研究 · Independent research
 

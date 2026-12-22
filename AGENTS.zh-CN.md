@@ -69,7 +69,7 @@
 
 `projects/AI-Engineering-Toolkit/`
 
-当前基线：AET V0.41（0.4.1）。
+当前基线：AET V0.42（0.4.2）。M09 为协作式 S2+ 入口，非 OS 沙箱；M08 为启发式检测；FT14 BLOCKED；生产使用 NOT_AUTHORIZED。
 
 阅读 `README.md` 和 `registry/capabilities.md`，了解使用方法及能力边界。
 
