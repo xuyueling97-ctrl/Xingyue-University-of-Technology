@@ -141,7 +141,8 @@ def sha256(path) -> str:
 
 - 快照位置：<目录路径>
 - 清单文件：<`checkpoints/<编号>.sha256`，每行 `<哈希>  <相对路径>`>
-- 生成命令：<如 `python -c "..."` 或 `sha256sum -c` / `Get-FileHash` 的等价写法>
+- 生成命令：<如 `python -B verification/checkpoint_hash.py register --name <CP编号> --root <项目根> --files <相对路径>...`（V0.43 候选工具入口，RC-05；等价 `sha256sum -c` / `Get-FileHash` 亦可）>
+- 核验命令：<如 `python -B verification/checkpoint_hash.py verify --name <CP编号> --root <项目根>`；退出 0 一致 / 1 不一致或缺失>
 - **局限声明（必填，逐条保留）**：
   1. 无法证明历史顺序：快照只证明「此刻内容」，不证明「先 A 后 B」；
   2. 无法防篡改：本地哈希清单可由同一权限改写，不是签名，不能对抗有意篡改；

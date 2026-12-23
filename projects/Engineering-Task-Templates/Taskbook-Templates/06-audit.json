@@ -120,6 +120,11 @@
       "description": "校长批准的降级记录及证据",
       "type": "object",
       "required_when": "original_level > task_level"
+    },
+    {
+      "name": "handoff_duty",
+      "description": "本阶段是否更新 STATE / HANDOFF（显式写是或否；未声明按否处理）",
+      "type": "string"
     }
   ],
   "risk_level": "high",

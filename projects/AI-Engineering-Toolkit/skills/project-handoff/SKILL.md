@@ -1,7 +1,7 @@
 ---
 name: project-handoff
 description: 上下文恢复与项目交接：以五态区分落盘与完成，检查点与重要文件原子写入并登记哈希，交接登记任务 ID／运行中代理／白名单／授权／预算／截止时间，接手方先核对在跑任务再仅凭磁盘恢复，缺口与未验证结论如实列出。
-version: 0.4.0
+version: 0.4.1
 status: released
 trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
@@ -232,6 +232,14 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 | 与其他 Skill 衔接 | 汇总各 Skill 的检查点与证据但不改写其结论；与 `software-acceptance` 区分自检／独立验收；与 `release-readiness` 区分项目交接与版本冻结；与 `safe-data-management` 区分交接快照与可恢复备份。 |
 | 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实会话中断恢复、跨平台接力与真实客户端加载 **UNVERIFIED**。 |
 
+## V0.4.1 增量（AET V0.43 建设 候选 · RC-05 / RC-10）
+
+- **交接哈希登记与自动核验工具入口（RC-05）**：规范第 2 步已要求 `checkpoints/<编号>.sha256`（`<哈希>  <相对路径>`），本轮不新增重复条款，补入标准库轻量工具 `verification/checkpoint_hash.py`：
+  - `python -B verification/checkpoint_hash.py register --name <编号> --root <项目根> --files <相对路径>...`：原子写入 `checkpoints/<编号>.sha256` 及结束标记；
+  - `python -B verification/checkpoint_hash.py verify --name <编号> --root <项目根>`：逐行重算 SHA-256、核对结束标记并输出结果与退出码（0 一致 / 1 不一致或缺失）。
+  该工具仅做登记与一致性核验，**不证明历史顺序、不防同权限篡改、不替代 Git 提交语义**；真实会话接力与目录 fsync 仍为【待验证】，工具本身在独立验收前为候选能力。
+- **交接上下文最小充分性及证据优先（RC-10，实验综合报告 V1.0 §七校准）**：交接材料只保留「仅凭磁盘恢复」必需的最小集合（任务与授权快照、状态五态、固定路径索引、检查点与哈希、下一步命令、待确认项与证据定位）；长篇会话复述、重复过程日志与无证据的结论一律不进入交接正文。同一事实出现文字声明与原始证据冲突时，**以原始证据为准并显式标注冲突**，不得用自我声明覆盖证据（P1、P7）。与任务书可选变量 `handoff_duty` 协同，避免阶段成果游离交接链外；**`handoff_duty` 不得成为规避必要交接义务的开关**（J-V043-RV-01—08 / RC-F03）：存在后续接续需求、未完成工作、重要状态变化或中断恢复需求时，应保留最小充分交接记录；不要求每个一次性简单 T1 任务生成独立 HANDOFF 文件。
+
 ## 变更记录
 
 - 2026-11-29 V0.1 骨架初稿（子代理 A）。
@@ -243,3 +251,4 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
 - 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。
+- 2026-12-23 V0.4.1 候选增量（AET V0.43 建设 / AET V0.43 建设授权，未生效）：同步七项 Skills 集合版本至 0.4.1；按前置调查 RC 逐项补入口径消歧、工具入口、发布门槛与证据分离提示；V0.4.0 历史正文与安全边界保留，真实客户端加载与运行仍 UNVERIFIED。

@@ -99,3 +99,9 @@ duration_minutes 大于 closing_minutes，收尾非负，按原始时窗恢复
 ## 校长批准的降级记录及证据（降级时必填）
 
 {{risk_change}}
+
+## 本阶段是否更新 STATE / HANDOFF（显式写是或否；未声明按否处理）
+
+{{handoff_duty}}
+
+> V2.1 / RC-F03：handoff_duty 不得规避必要交接义务；存在后续接续需求、未完成工作、重要状态变化或中断恢复需求时须保留最小充分交接记录；一次性简单 T1 任务不要求独立 HANDOFF。

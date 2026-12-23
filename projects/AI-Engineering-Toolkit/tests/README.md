@@ -24,7 +24,7 @@
 ## 用法
 
 ```bash
-# L1 全量（公开版共 130 项；2026-12-22 Windows + Python 3.13.14 实测 127 通过、3 跳过）
+# L1 全量（0.3.2 施工自检共 99 项，97 通过，2 跳过）
 python -B -m unittest discover -s tests -p "test_*.py" -v
 # 指定模块
 python -B -m unittest discover -s tests -p test_v03_modules.py -v
@@ -35,19 +35,12 @@ python -B verification/l2_real_entry.py
 
 - 输出为 `unittest` 标准格式，末行 `OK (skipped=N)` 或 `FAILED`；退出码 0/1。
 - 沙箱内目录联接与文件符号链接跳过，前者另测通过，后者权限错误 1314。跳过不计通过。
-- 公开版跳过项：2 项依赖校内历史归档 `历史版本/AET_V0.321.zip`（未随公开版发布，显式 skip，不计 PASS）；1 项因本机文件符号链接权限不足（错误码 1314）。
 - 测试框架仅用标准库，不引入 pytest；临时文件由 `tempfile` 创建并在用例结束时清理。
 
 ## 约定
 
 - 新增模块测试放入 `test_*.py` 并在本 README 登记；L0 检查器的行为回归放在 `test_checker_v03.py`。
-- 原始运行输出留档于 `校内历史档案（未随公开版发布）`。
-
-## 公开版说明（2026-12-22）
-
-- 测试仅依赖标准库与本目录公开文件，不依赖网络、真实账户、私有配置或内部绝对路径。
-- 隔离执行用例需要存在空目录 `_test_workspace/R2-AET-01/test_cases/`（以 `.gitkeep` 保留），测试在该目录下创建临时用例并清理。
-- 公开版仅在测试侧做了两处适配：对缺失的校内历史归档显式 skip；未修改核心模块或断言中的业务逻辑。
+- 原始运行输出留档于 `历史版本/_admin/FIX-02.7z`。
 
 ## V2.0 复验
 

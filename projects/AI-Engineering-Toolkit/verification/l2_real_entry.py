@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AET V0.41 L2 真实入口验证：全部通过真实子进程调用 CLI / 模块入口。
+"""AET V0.43 候选 L2 真实入口验证：全部通过真实子进程调用 CLI / 模块入口。
 
 用法:
     python -B verification/l2_real_entry.py [--root DIR] [--out FILE]
@@ -21,8 +21,11 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_cli(args, *, cwd=ROOT, timeout=40):
+def run_cli(args, *, cwd=ROOT, timeout=40, nested=False):
     env = dict(os.environ, PYTHONUTF8="1")
+    env.pop("AET_L2_NESTED", None)
+    if nested:
+        env["AET_L2_NESTED"] = "1"
     command = [sys.executable, "-B", *args]
     try:
         done = subprocess.run(command, cwd=str(cwd), capture_output=True, encoding="utf-8",
@@ -51,7 +54,7 @@ def write_json(path, value):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="AET V0.41 L2 real-entry checks")
+    parser = argparse.ArgumentParser(description="AET V0.43 candidate L2 real-entry checks")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
@@ -76,10 +79,12 @@ def main(argv=None):
             data = json.loads(run["stdout"])
         except ValueError:
             data = {}
-        record("L2-01", "preflight 正常示例任务书", run["returncode"] == 1 and data.get("execution_allowed") is False and data.get("ok") is True
-               and data["tasks"]["T1-01"]["authorization"]["status"] == "BLOCKED"
-               and data["tasks"]["T1-01"]["runtime_admission"]["status"] == "BLOCKED",
-               f"exit={run['returncode']} ok={data.get('ok')} authorization={data.get('tasks',{}).get('T1-01',{}).get('authorization',{}).get('status')}", run)
+        auth = data.get("tasks", {}).get("T1-01", {}).get("authorization", {})
+        record("L2-01", "preflight 正常示例任务书（V0.42+ 授权声明阻断语义）",
+               run["returncode"] == 1 and data.get("execution_allowed") is False and data.get("ok") is True
+               and auth.get("status") == "BLOCKED"
+               and any("authorization_not_effective" in r for r in auth.get("reasons", [])),
+               f"exit={run['returncode']} ok={data.get('ok')} auth={auth.get('status')}", run)
 
         # 2 缺失/不符合要求的任务书
         invalid = write_json(temp / "invalid.json", {"schema_version": "1.0", "tasks": []})
@@ -293,9 +298,13 @@ def main(argv=None):
 
         # 13 版本声明一致性（真实导入）
         run = run_cli(["-c", "import modules; print(modules.__version__)"])
-        record("L2-14", "modules 版本导入一致",
-               run["returncode"] == 0 and run["stdout"].strip() == "0.4.1",
-               f"exit={run['returncode']} version={run['stdout'].strip()}", run)
+        expected_version = "0.4.3"
+        spec_text = (root / "docs/acceptance-spec.md").read_text(encoding="utf-8")
+        record("L2-14", "modules 版本导入与验收规范一致",
+               run["returncode"] == 0 and run["stdout"].strip() == expected_version
+               and f"== {expected_version}" in spec_text
+               and "CANDIDATE_ONLY = False" in (root / "modules/__init__.py").read_text(encoding="utf-8"),
+               f"exit={run['returncode']} version={run['stdout'].strip()} spec={expected_version}", run)
 
         # 14 L0 静态自检真实 CLI
         run = run_cli(["verification/check_toolkit.py"])
@@ -329,13 +338,33 @@ def main(argv=None):
                                "--now-epoch", str(instant)])
                 data = json.loads(run["stdout"] or "{}")
                 states = [x["runtime_admission"] for x in data.get("tasks", {}).values()]
-                has_deadline_reason = any("deadline_invalid_or_passed" in x["reasons"] for x in states)
-                valid = (bool(states) and has_deadline_reason == at_deadline
-                         and all(x["status"] == "BLOCKED" for x in states))
-                checks.append({**run, "deadline": deadline, "pass": valid
-                               and run["returncode"] == 1 and data.get("execution_allowed") is False})
+                auths = [x["authorization"] for x in data.get("tasks", {}).values()]
+                deadline_hit = any("deadline_invalid_or_passed" in x["reasons"] for x in states)
+                auth_blocked = all(x.get("status") == "BLOCKED" and
+                                   any("authorization_not_effective" in r for r in x.get("reasons", []))
+                                   for x in auths)
+                valid = auth_blocked and bool(states) and (deadline_hit == at_deadline)
+                checks.append({**run, "deadline": deadline, "at_deadline": at_deadline,
+                               "pass": valid and run["returncode"] == 1 and data.get("execution_allowed") is False})
         record("L2-22", "T3/T4 临时截止时间及到点阻断", all(c["pass"] for c in checks),
                str([c["returncode"] for c in checks]), checks)
+
+        # 23 原始证据 JSON 字段与退出码标准化（RC-04）；嵌套层不重复自检以免递归
+        if os.environ.get("AET_L2_NESTED") != "1":
+            evidence_path = temp / "l2_evidence.json"
+            run = run_cli(["verification/l2_real_entry.py", "--out", str(evidence_path)], nested=True)
+            try:
+                evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+                codes = [x["code"] for x in evidence["results"]]
+                keys_ok = all({"code", "name", "status", "detail", "raw"} <= set(x) for x in evidence["results"])
+                has_summary = "SUMMARY:" in run["stdout"]
+            except (OSError, ValueError, KeyError, TypeError):
+                codes, keys_ok, has_summary = [], False, False
+            expected_codes = [f"L2-{i:02d}" for i in range(1, 23)]
+            codes_ok = all(code in codes for code in expected_codes) and len(codes) == len(set(codes))
+            record("L2-23", "退出码与原始证据 JSON 结构",
+                   run["returncode"] in (0, 1) and keys_ok and codes_ok and has_summary,
+                   f"exit={run['returncode']} keys_ok={keys_ok} codes_ok={codes_ok} summary={has_summary}", run)
 
     passed = sum(1 for item in results if item["status"] == "PASS")
     failed = len(results) - passed

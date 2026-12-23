@@ -1,7 +1,7 @@
 ---
 name: software-acceptance
 description: 对软件交付物执行四层验收（自动化测试、真实入口测试、人工验收、正式发布）并明确与 L0–L3 等级体系的衔接：必测项跳过不得宣称该层通过，判定分通过/失败/未验证/不适用/阻塞/有条件通过六态。
-version: 0.4.0
+version: 0.4.1
 status: released
 trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
@@ -273,6 +273,12 @@ V0.2.1 整改补充五条硬约束：①本工具包自身用 L0–L3 等级（�
 | 与其他 Skill 衔接 | 用 `external-tool-discovery` 的环境事实判断测试条件；用 `safe-data-management` 的隔离与基线；用 `local-app-lifecycle` 做真实入口启停；L-D 交 `release-readiness`；用 `project-handoff` 传递检查点与缺口。 |
 | 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实客户端加载、独立验收角色评审与 L3 场景 **UNVERIFIED**。 |
 
+## V0.4.1 增量（AET V0.43 建设 候选 · RC-01 / RC-04 / RC-09）
+
+- **测试执行、缺陷复现与产品验收状态分离（RC-01）**：报告须分列「测试执行结果（A/L0–L2 原始计数）」「缺陷复现记录（编号、复现命令、退出码）」「产品验收判定（L-A~L-D）」三段，不得用自动化测试通过替代产品验收通过；跳过项与未执行项单列且不计入通过数。
+- **退出码与证据采集统一模板（RC-04）**：按 `templates/acceptance-report-template.md` 的「命令—退出码—证据文件」对照表逐行登记，禁止管道末端退出码掩盖真实失败（沿用本 Skill 第 16 行管道纪律）。
+- **测试过程异常识别提示（RC-09，仅提示层）**：核对证据内部一致性（如运行环境版本与 traceback 路径版本是否自洽）、断言门槛是否与报告结论一致、测试变异是否覆盖实际分支；无法归因时写「未确定 / 待调查」。**实验软件自身实现缺陷不归责于 AET**，本条仅为验收提示，不构成 AET 功能承诺。
+
 ## 变更记录
 
 - 2026-11-29 V0.1 骨架初稿（子代理 A）。
@@ -284,3 +290,4 @@ V0.2.1 整改补充五条硬约束：①本工具包自身用 L0–L3 等级（�
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
 - 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。
+- 2026-12-23 V0.4.1 候选增量（AET V0.43 建设 / AET V0.43 建设授权，未生效）：同步七项 Skills 集合版本至 0.4.1；按前置调查 RC 逐项补入口径消歧、工具入口、发布门槛与证据分离提示；V0.4.0 历史正文与安全边界保留，真实客户端加载与运行仍 UNVERIFIED。

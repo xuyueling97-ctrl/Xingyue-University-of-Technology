@@ -1,8 +1,8 @@
-# 公共模块 V0.42（EFFECTIVE 公开版）
+# 公共模块 V0.42（CANDIDATE，未生效）
 
-## V0.41 使用边界（继续适用）
+> V0.42 候选新增：M08 `injection_guard`（不可信内容标记 + 启发式注入检测 + 工具输出检查）、M09 `enforced_entry`（单一受控执行入口，S2+，非 OS 沙箱）；M07 `authorization` 增加审批文本/HMAC 绑定与 `strict_approval` 严格模式（默认关闭，向后兼容）。待一次集中独立验收及行政批准后方可生效。以下 V0.41 边界原文继续适用。
 
-> V0.42 新增：M08 injection_guard、M09 enforced_entry（S2+ 非 OS 沙箱）；M07 增加 approval_text/HMAC 绑定与 strict_approval 模式（默认关闭，向后兼容）。
+## V0.41 使用边界
 
 - preflight 的 ok、eligible 和 ready 保留原静态语义。目标路径用 task.target 明示，outputs 仅描述产物。运行准入有阻断退出 1，输入解析错误退出 2，未核验退出 3。即使声明已批准也需宿主核实独立授权、环境、预算和停止条件。
 - M07 受保护对象及下级一律拒绝。上级仅放行授权内的非递归 read、list、stat、inspect、preflight、list_dir、list_directory，其他或未指定操作拒绝并返回 protected_ancestor。宿主必须如实绑定操作和每个源、目标路径，逐个检查，不得用只读标识包装写入或递归访问。需阶段、操作、目标及含任务号、引用、授权摘要和两个相符批准摘要的独立锚。相对路径以调用时工作目录为基准，建议传绝对路径。授权有效区间左闭右开。额度声明不扣账。任务书分钟换算为预算秒，absolute_deadline_epoch 与 deadline_epoch 均为 Unix 秒。到点拒绝新租约，宿主负责终止。
@@ -31,8 +31,8 @@ python -B -m unittest discover -s tests -p "test_*.py"
 | M06 `audit` | `EventLog(path=None, identities=(), chained=False)`、`redact`、`register_evidence`、`verify_evidence`、`build_manifest`、`verify_manifest`、`compare_manifests`、`verify_chain`、`compare_samples`、`summarize`；CLI `python -B -m modules verify-evidence <record.json>` | 结构化事件、模式脱敏、证据摘要登记/复核、文件清单 SHA-256 与差异、`chained=True` 时 seq/prev_hash/entry_hash 哈希链；`TRUST_LEVELS` 说明证据强度。哈希仅防误改，不防有写权限者整体重写 |
 | M07 `authorization` | `evaluate_authorization(record, *, anchor=None, revocation=None, now=None, stage=None, operation=None, target=None)`、`record_digest(record)`；CLI `python -B -m modules authorization <record.json> [--anchor A] [--revocation R] [--now E] [--stage S] [--operation O] [--target T]` | 只读核验授权记录的摘要、锚、时间窗、阶段/操作、解析后路径根与保护对象；返回 ALLOWED / DENIED / UNVERIFIED；**缺独立锚一律 UNVERIFIED（退出 3）**；不验证批准原件来源、不写信任根、不继承历史授权（设计思路选择性继承自 AET-MIN `authz.py`，已重写去除环境绑定） |
 
-| M08 `injection_guard` | `mark_untrusted(text, source)`、`detect_injection(text, *, policy=None)`、`check_tool_output(text, *, policy=None)` | 不可信内容标记 + 启发式注入模式检测；非语义保证，可能漏检；纯函数，不执行工具、不改文件 |
-| M09 `enforced_entry` | `EnforcedExecutor(policy, *, authorization_decision=None, emit=None)`；`write(target, data, *, operation, invoke)` | 单一受控写入入口，强制 ScopePolicy 后调用宿主回调；S2+ 进程内协作式，非 OS 沙箱，绕过入口无法阻止 |
+| M08 `injection_guard` | `mark_untrusted(text, source)`、`detect_injection(text, *, policy=None)`、`check_tool_output(text, *, policy=None)`；无独立 CLI | 不可信内容来源标记 + 启发式注入模式检测（忽略先前指令/角色覆盖/工具调用诱导/伪造授权/中英文），返回 benign/suspicious/malicious 与匹配码；**启发式非语义保证，可能漏检混淆/编码注入**；纯函数，不执行工具、不改文件 |
+| M09 `enforced_entry` | `EnforcedExecutor(policy, *, authorization_decision=None, emit=None)`；`write(target, data, *, operation, invoke)`；无独立 CLI | 单一受控文件写入入口，强制 ScopePolicy（可选 M07 判定）后才调用宿主写入回调；返回 executed/blocked/scope/sha256 与事件日志；**S2+ 进程内协作式，非 OS 沙箱，绕过本入口的直接写入无法阻止（S3 不成立）** |
 
 ## 依赖与边界
 
@@ -40,7 +40,7 @@ python -B -m unittest discover -s tests -p "test_*.py"
 - M02 为**进程内协作式**防护；M03 时间为建议性提示；M04 检查点不防拥有写权限者整体重写；M06 哈希链/清单不是独立可信证据；M07 缺外部锚时只给 UNVERIFIED。系统级隔离、真实资源额度与独立验收仍由宿主环境与人工落实（原则 P3、P4、P7）。
 - 接口细节与已验证边界以 `registry/capabilities.json`（`python -B -m registry show MOD-M01` 等）为准。
 
-[验收规范](../docs/acceptance-spec.md) · [工程原则](../docs/engineering-principles.md)
+[测试说明](../tests/README.md) · [验收规范](../docs/acceptance-spec.md) · [工程原则](../docs/engineering-principles.md) · [历史接口规划（V0.2.3 继承原文）](../docs/module-interface-plan.md)
 
 ## V0.41 内部使用限制
 

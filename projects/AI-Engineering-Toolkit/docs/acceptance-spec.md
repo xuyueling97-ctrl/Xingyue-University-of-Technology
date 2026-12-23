@@ -1,9 +1,10 @@
-# 验收规范（Acceptance Spec）V0.41
+# 验收规范（Acceptance Spec）V0.43 候选增量
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | 0.4.1 |
-| 状态 | EFFECTIVE · AET V0.41 内部基线，依据 J-CLOSE-01—06 |
+| 文档版本 | 0.4.3 |
+| 状态 | CANDIDATE · AET V0.43 建设 / AET V0.43 建设授权 授权建设候选，未生效；V0.42（0.4.2）EFFECTIVE 与 V0.41（0.4.1）为历史生效基线 |
+| 本轮依据 | 前置调查 `AET V0.43 建设-PRE-01` D03 RC-03/04/09 与 D06 BLK-01 |
 | 继承来源 | `docs/acceptance-spec_V0.2.3_继承原文.md`（四层 L-A~L-D 与 L0–L3 口径保留） |
 | 适用范围 | 本工程模块、CLI、Skills、规范与模板 |
 
@@ -21,12 +22,12 @@
 ## 2. 本轮必测清单
 
 ### L0（由 VER-01 自动检查）
-1. 必需目录与根文件存在：`modules/`、`skills/`、`docs/`、`templates/`、`Taskbook-Standard/`、`Taskbook-Templates/`、`registry/`、`verification/`、`tests/`、`examples/`、`case-studies/`、`README.md`、`STATE.md`、`CHANGELOG.md`、（校内档案位置从略）。
+1. 必需目录与根文件存在：`modules/`、`skills/`、`docs/`、`templates/`、`Taskbook-Standard/`、`Taskbook-Templates/`、`registry/`、`verification/`、`tests/`、`examples/`、`case-studies/`、`README.md`、`STATE.md`、`CHANGELOG.md`、`_admin/`。
 2. 七项 Skill 存在且 frontmatter `name` 与目录一致、`version` 为 0.4.0、`status` 为 released、`trial_authorization` 为 AUTHORIZED_FOR_TRIAL，含“状态：正式开放试用”横幅、`## V0.4 执行契约与工具索引（有限生效）`、`## 变更记录`；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED。
 3. `docs/engineering-principles.md`、`docs/acceptance-spec.md`、`docs/skill-authoring-spec.md` 存在；`docs/` 保留 V0.2.3 继承原文。
 4. `Taskbook-Standard` 存在 V2.0 及历史 V1.1 规范 md 与发布前检查清单；`Taskbook-Templates` 八类模板 JSON/MD 成对，`template_version` 一致为 2.0，占位符与元数据变量一致；`examples/t1..t4` 内嵌 JSON 与文件一致。
 5. `registry/capabilities.json` 条目字段齐全，`registry/capabilities.md` 与 JSON 同步。
-6. 版本一致性：`modules.__version__ == STATE 版本 == README 版本 == 0.4.1`；源码中不残留 `0.2.1/0.2.2/0.2.3` 作为当前版本声明（继承原文与变更记录除外）。
+6. 版本一致性（V0.43 候选态）：`modules.__version__ == STATE 版本 == README 版本 == 0.4.3` 且 `CANDIDATE_ONLY = True`；V0.42（0.4.2）EFFECTIVE 为前版生效基线，V0.41（0.4.1）为历史基线；源码中不残留 `0.2.1/0.2.2/0.2.3` 作为当前版本声明（继承原文与变更记录除外）。
 7. Skills 中的相对引用（`../../case-studies/`、`../../docs/`、`../../modules/`、`../../templates/`、`../../skills/`）目标存在（继承原文目录中的历史链接除外，仅 WARN）。
 8. 无本轮遗留的 `__pycache__`、`.pyc`、临时探针文件（WARN）。
 
@@ -36,6 +37,13 @@
 ### L2（真实入口，VER-02）
 至少覆盖：① 正常静态预检（ok=true，运行条件未核验退出 3）；② 缺失/不符合要求的任务书（退出 1/2）；③ 未授权或超范围操作（authorization DENIED 退出 1、无锚 UNVERIFIED 退出 3、preflight 声明未生效授权退出 1）；④ 预算异常或停止条件（预算超额 BLOCKED、时间窗耗尽退出 1）；⑤ 实际证据文件检查（PASS 退出 0、改后 FAIL 退出 1、不可读 BLOCKED）；⑥ 交接与生命周期（COMPLETED→FROZEN→ACCEPTED→EFFECTIVE，CLI handoff 只读）；⑦ 范围判定（ScopePolicy 拒绝先于调用）；⑧ 索引查询与一致性（`registry verify` 退出 0）。
 
+### 退出码与证据采集口径（RC-04）
+- 每次真实入口测试必须同时登记命令、`returncode`、stdout/stderr 原文与时间戳；L2 使用 `--out` 写出含 `code/name/status/detail/raw` 的原始 JSON 证据。退出码语义按入口定义，不得为制造 PASS 改写预期、删除测试或隐瞒非 0 退出码。
+- 静态预检声明未生效授权时，V0.42 起 `ok=true, execution_allowed=false, authorization.status=BLOCKED` 且 CLI 退出 1；输入解析错误退出 2；历史 L0-6 中的“未核验退出 3”仅作 V0.41 历史口径保留。
+
+### 测试过程异常识别（RC-09）
+- 单元测试或 L2 出现 `ERROR`、超时、FileNotFoundError、路径硬编码或环境变量污染时，必须区分“测试夹具/环境异常”与“产品功能缺陷”，逐项登记原始错误并复跑定位，不得直接标记通过或删除该项。
+
 ### 跳过、失败与未执行
 - 每项分别记录 `PASS / FAIL / SKIP / UNVERIFIED / BLOCKED` 及原因；Windows 无符号链接权限导致的 skip 保留为合法跳过项；
 - 未执行项（L3、Skills 真实客户端加载、真实数据库恢复演练）在报告与 `STATE.md` 如实写 UNVERIFIED；
@@ -43,7 +51,7 @@
 
 ## 3. 证据与报告
 
-- 原始输出保存在 （校内档案位置从略）（L0、L1、L2、registry verify、历史保护核对）；
+- 原始输出保存在 `历史版本/_admin/FIX-02.7z`（L0、L1、L2、registry verify、历史保护核对）；
 - 普通日志、哈希记录、哈希链与独立可信证据按 `modules/audit.py` 的说明区分，不混称；
 - 验收报告使用 `templates/acceptance-report-template.md`；结论只写实际达到的层级与覆盖范围。
 

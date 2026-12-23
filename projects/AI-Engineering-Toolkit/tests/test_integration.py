@@ -307,13 +307,12 @@ class CandidateV2Tests(unittest.TestCase):
             with self.assertRaises((ValueError, KeyError)):
                 validate_v2(doc, root=REPO)
 
-    @unittest.skipUnless((REPO / "历史版本/AET_V0.321.zip").is_file(),
-                         "historical archive AET_V0.321.zip not included in public edition")
     def test_AT17_legacy(self):
         from modules.preflight import validate_v2
-        with ZipFile(REPO / "历史版本/AET_V0.321.zip") as z:
+        from tests.archive_fixture import legacy_zip
+        with legacy_zip("Taskbook-Templates/examples/t1-general.json") as (z, prefix):
             for path, doc in self.examples():
-                old = json.loads(z.read(REPO.name + "/" + path.relative_to(REPO).as_posix()))
+                old = json.loads(z.read(prefix + path.relative_to(REPO).as_posix()))
                 with self.assertRaises(ValueError):
                     validate_v2(old, root=REPO)
                 self.assertTrue(doc["simulation_only"])

@@ -31,11 +31,12 @@ CANONICAL_DOCS = ("docs/engineering-principles.md", "docs/acceptance-spec.md",
 INHERITED_DOCS = ("docs/engineering-principles_V0.2.3_继承原文.md",
                   "docs/acceptance-spec_V0.2.3_继承原文.md",
                   "docs/README_V0.2.3_继承原文.md")
-SKILL_VERSION = "0.4.0"  # Skill 集合 V0.4；2026-12-22 起文档 RELEASED / 试用 AUTHORIZED_FOR_TRIAL（运行仍 UNVERIFIED）
+SKILL_VERSION = "0.4.1"  # V0.43 授权建设：七项 Skills 集合 V0.4.1（运行仍 UNVERIFIED）
 BASELINE = "0.3.2"  # 历史基线与继承模板版本
 CANDIDATE = "0.4.1rc1"  # archived FT18 fixture
 RELEASE = "0.4.1"
-RELEASE_CANDIDATE = "0.4.2"  # V0.42 CANDIDATE（未生效，待独立验收）
+RELEASE_CANDIDATE = "0.4.2"  # V0.42 EFFECTIVE 基线
+V043_CANDIDATE = "0.4.3"      # V0.43 授权建设候选（未生效，待独立验收与行政裁决）
 
 
 def check_v2_standard(text, checklist):
@@ -206,7 +207,18 @@ def run_checks(root):
             _read(root / "Taskbook-Standard/任务书发布前检查清单 V2.0.md")))
     except (OSError, UnicodeError):
         standard_problems.append("V2.0文件不可读")
-    report.check("C08", not standard_problems, "规范 V2.0 及历史 V1.1、V1.0 检查通过",
+    v21_std = root / "Taskbook-Standard/AI Agent 工程任务书编写规范 V2.1.md"
+    v21_list = root / "Taskbook-Standard/任务书发布前检查清单 V2.1.md"
+    if not v21_std.is_file():
+        standard_problems.append("V2.1规范身份文件缺失")
+    else:
+        v21_text = _read(v21_std)
+        for term in ("V2.1", "人工执行授权", "EXTERNAL_REQUIRED", "handoff_duty", "T1", "T2", "T3", "T4"):
+            if term not in v21_text:
+                standard_problems.append("V2.1规范缺少:" + term)
+    if not v21_list.is_file() or "V2.1" not in _read(v21_list):
+        standard_problems.append("V2.1清单缺失")
+    report.check("C08", not standard_problems, "规范 V2.0 与 V2.1 权威兼容增量及历史 V1.1、V1.0 检查通过",
                  f"任务书规范问题: {', '.join(standard_problems)}")
 
     tpl_problems = []
@@ -216,8 +228,6 @@ def run_checks(root):
     try:
         from hashlib import sha256
         content = schema.read_bytes()
-        # Match modules/preflight.py: Git may check out the pinned schema as CRLF on Windows.
-        content = content.replace(b"\r\n", b"\n")
         if (sha256(content).hexdigest() != "867808c76f819d790d6c3842679bcdf31684bd37fb90d3b650d95712fab55d84" or
                 "simulation_only" not in json.loads(content)["required"]):
             tpl_problems.append("schema_changed")
@@ -285,20 +295,30 @@ def run_checks(root):
     version_problems = []
     # V0.42: accept two consistent states -- V0.41 EFFECTIVE (baseline) or
     # V0.42 CANDIDATE (this candidate, NOT effective pending acceptance).
+    is_v043_effective = state_text.startswith("# AET V0.43 · 0.4.3 · EFFECTIVE")
+    is_v043_candidate = state_text.startswith("# AET V0.43 · 0.4.3 · CANDIDATE")
     is_candidate = state_text.startswith("# AET V0.42 · 0.4.2 · CANDIDATE")
     is_effective = (state_text.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE")
-                    or state_text.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE"))
+                    or state_text.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE")
+                    or state_text.startswith("# AET V0.43 · 0.4.3 · EFFECTIVE"))
     try:
         source = _read(root / "modules/__init__.py")
         machine = _machine_versions(source)
-        if is_candidate:
+        if is_v043_effective:
+            if (machine != [V043_CANDIDATE] or "CANDIDATE_ONLY = False" not in source
+                    or "CLOSED_WITH_LIMITATIONS" not in state_text.split("\n---\n", 1)[0]):
+                version_problems.append("V0.43生效机器版本与STATE状态不匹配")
+        elif is_v043_candidate:
+            if machine != [V043_CANDIDATE] or "CANDIDATE_ONLY = True" not in source:
+                version_problems.append("V0.43候选机器版本与CANDIDATE状态不匹配")
+        elif is_candidate:
             if machine != [RELEASE_CANDIDATE] or "CANDIDATE_ONLY = True" not in source:
                 version_problems.append("候选机器版本与CANDIDATE状态不匹配")
         elif is_effective:
             expected = RELEASE_CANDIDATE if state_text.startswith("# AET V0.42") else RELEASE
             if (machine != [expected] or "CANDIDATE_ONLY = False" not in source
                     or not (state_text.startswith("# AET V0.42")
-                            or "CLOSED_WITH_LIMITATIONS" in state_text.split("\n---\n", 1)[0])):
+                            or "CONDITIONAL PASS" in state_text.split("\n---\n", 1)[0])):
                 version_problems.append("机器版本与生效状态不匹配")
         else:
             version_problems.append("STATE版本标识不可识别")
@@ -307,17 +327,24 @@ def run_checks(root):
     if BASELINE not in state_text:
         version_problems.append("STATE缺历史基线版本")
     readme = _read(root / "README.md") if (root / "README.md").is_file() else ""
-    if is_candidate:
+    if is_v043_effective:
+        if not readme.startswith("# AET V0.43 · 0.4.3 · EFFECTIVE"):
+            version_problems.append("README缺 V0.43 生效标识")
+    elif is_v043_candidate:
+        if not readme.startswith("# AET V0.43 · 0.4.3 · CANDIDATE"):
+            version_problems.append("README缺 V0.43 候选标识")
+    elif is_candidate:
         if not readme.startswith("# AET V0.42 · 0.4.2 · CANDIDATE"):
             version_problems.append("README缺 V0.42 候选标识")
     elif not (readme.startswith("# AET V0.41 · 0.4.1 · EFFECTIVE")
-              or readme.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE")):
+              or readme.startswith("# AET V0.42 · 0.4.2 · EFFECTIVE")
+              or readme.startswith("# AET V0.43 · 0.4.3 · EFFECTIVE")):
         version_problems.append("README缺生效标识")
     changelog = _read(root / "CHANGELOG.md") if (root / "CHANGELOG.md").is_file() else ""
     if BASELINE not in changelog:
         version_problems.append("CHANGELOG缺历史基线版本")
     report.check("C11", not version_problems,
-                 "V0.41 EFFECTIVE 或 V0.42 EFFECTIVE（或 CANDIDATE），历史基线 0.3.2",
+                 "V0.41/V0.42/V0.43 EFFECTIVE 或 V0.42/V0.43 CANDIDATE 版本陈述一致（含 FIX01），历史基线 0.3.2",
                  f"版本不一致: {', '.join(version_problems)}")
 
     stale = []

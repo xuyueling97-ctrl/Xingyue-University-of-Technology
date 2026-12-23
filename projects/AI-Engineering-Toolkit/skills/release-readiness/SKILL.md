@@ -1,7 +1,7 @@
 ---
 name: release-readiness
 description: 版本冻结、发布分级与安全发布检查：无 Git 场景用哈希清单冻结基线，冻结期仅允许阻断性修复并重建基线，区分内部测试版/Beta/RC/正式版门槛，建立发布阻断与授权、撤回回滚准备及三态发布结论。
-version: 0.4.0
+version: 0.4.1
 status: released
 trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
@@ -357,6 +357,14 @@ V0.2.1 整改补充六条硬约束：①无 Git 场景必须用哈希清单 / �
 | 与其他 Skill 衔接 | 前置为 `software-acceptance` 的 L-A～L-C 结论与 `safe-data-management` 的备份／恢复证据；回滚涉及启停时交 `local-app-lifecycle`，账本与证据由 `project-handoff` 传递；不反向修改验收结论。 |
 | 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实发布流程演练、回滚演练与真实客户端加载 **UNVERIFIED**。 |
 
+## V0.4.1 增量（AET V0.43 建设 候选 · RC-07 / RC-08）
+
+- **附注标签对象与提交对象区分（RC-08）**：Git 场景登记冻结基线时，`tag` 可能是附注标签对象而非提交对象。必须显式核验对象类型并解引用到提交：
+  - `git cat-file -t <BASELINE_REF>`：返回 `tag` 时登记为「附注标签对象」，不得直接当作提交哈希填入 `tag_commit`；
+  - `git rev-parse <BASELINE_REF>^{commit}`：取得真实提交哈希后单独登记 `tag_object`、`tag_commit` 两字段；轻量标签两者相同；
+  - 证据清单须同时记录所执行命令原文，防止类型误标（RC-08 原案：附注标签对象号被误填为 `tag_commit`）。
+- **按工程规模分层的发布门槛（RC-07）**：内部测试版 / Beta / RC 可按工程规模裁剪非安全门槛并登记裁剪理由；**公开发布与正式生产版的许可文件、变更日志、产物哈希清单、回滚准备、证据真实性与安全底线不得降低**。单一本地 CLI 工程不得因规模小直接判 L-D 通过，也不得以统一门槛机械阻断全部工程；T1/T2 与 T3/T4 的分级发布对应与任务书体系 V2.1 协同（见 `Taskbook-Standard/AI Agent 工程任务书编写规范 V2.0.md` 与 D04 建议）。
+
 ## 变更记录
 
 - 2026-11-29 V0.1 骨架初稿（子代理 A）。
@@ -369,3 +377,4 @@ V0.2.1 整改补充六条硬约束：①无 Git 场景必须用哈希清单 / �
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
 - 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。
+- 2026-12-23 V0.4.1 候选增量（AET V0.43 建设 / AET V0.43 建设授权，未生效）：同步七项 Skills 集合版本至 0.4.1；按前置调查 RC 逐项补入口径消歧、工具入口、发布门槛与证据分离提示；V0.4.0 历史正文与安全边界保留，真实客户端加载与运行仍 UNVERIFIED。

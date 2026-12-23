@@ -1,7 +1,7 @@
 ---
 name: multi-agent-development
 description: 多代理协作与算力预算：按节能（默认）、均衡、高吞吐调度，优先技术隔离写入边界并保留独立审计，供应商错误先分诊再降级，预算含安全收尾额度并区分额度类型与供应商容量。
-version: 0.4.0
+version: 0.4.1
 status: released
 trial_authorization: AUTHORIZED_FOR_TRIAL
 ---
@@ -174,7 +174,7 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 - 真实案例：../../case-studies/case-007-cross-session-handoff.md（多轮代理成果跨会话整合）
 - 真实案例：../../case-studies/case-012-provider-param-incompatibility.md（供应商参数互不兼容、父子继承与并发分诊证据）
 - 候选案例：../../case-studies/case-013-write-isolation-violation.md（写入隔离风险模型与恢复纪律；待补现场证据）
-- 专项审计：`[本机路径]\Docs\多模型工具链兼容性专项审计_2026-11-30.md` §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
+- 专项审计：`<内部路径已脱敏> §1/§2/§4/§5/§7/§9（证据分级 A/B/C；具体参数、版本与故障证据仅保留于案例）
 
 ### 公共模块用法（V0.41 校核）
 
@@ -199,6 +199,10 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 | 与其他 Skill 衔接 | 用 `external-tool-discovery` 的事实判断工具／路由可用性；用 `project-handoff` 落盘与接力；成果交 `software-acceptance` 做整体验收；冻结与发布交 `release-readiness`；本 Skill 不直接调用这些 Skill 形成循环触发。 |
 | 验证状态 | 结构／静态自检与独立验收 CONDITIONAL PASS 见本专项归档与验证记录；真实多代理并行、真实客户端加载与跨进程隔离 **UNVERIFIED**。 |
 
+## V0.4.1 增量（AET V0.43 建设 候选 · 证据优先）
+
+- 本 Skill 无 RC 阻断或口径冲突；V0.4.1 仅同步集合版本与状态分层，节能默认调度、技术隔离写入边界优先、预算含安全收尾额度等条款直接继承 V0.4.0，不机械改写正文。真实多代理并行仍为 UNVERIFIED。
+
 ## 变更记录
 
 - 2026-11-29 V0.1 骨架初稿（子代理 A）。
@@ -210,3 +214,4 @@ trial_authorization: AUTHORIZED_FOR_TRIAL
 - 版本记录说明：旧文登记为 0.3.2，但变更记录止于 0.3.0，0.3.1／0.3.2 修订说明缺失；本轮不改写旧档、不补造历史，按实际登记将 0.3.2 作为前版。
 - 2026-12-21 V0.4.0 有限生效（XUT-AET-SKILL-01-CLOSE-01，J-SKILL-RV-01—06）：文档集合 V0.4 登记 EFFECTIVE（独立验收 CONDITIONAL PASS，行政裁决 APPROVED），专项 CLOSED_WITH_LIMITATIONS；frontmatter `draft` 保留，真实客户端加载及运行仍 UNVERIFIED，公开发布 NOT_AUTHORIZED；N2-01—04、N1-01 与 U-01—07 保留。
 - 2026-12-22 正式开放试用（J-AET-SKILL-TRIAL-01）：文档状态由草案阶段调整为 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL；允许在日常工程任务中按需加载和受控试用；运行验证仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED；全部【待实现】【待验证】、已知缺陷与能力限制保留；原 2026-12-21 记录保留为历史状态。
+- 2026-12-23 V0.4.1 候选增量（AET V0.43 建设 / AET V0.43 建设授权，未生效）：同步七项 Skills 集合版本至 0.4.1；按前置调查 RC 逐项补入口径消歧、工具入口、发布门槛与证据分离提示；V0.4.0 历史正文与安全边界保留，真实客户端加载与运行仍 UNVERIFIED。

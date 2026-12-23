@@ -476,14 +476,12 @@ class Fix01Tests(unittest.TestCase):
             self.assertEqual(verify_chain(log.events)["status"], "PASS")
             self.assertEqual(verify_chain(None)["status"], "FAIL")
 
-    @unittest.skipUnless((REPO / "历史版本/AET_V0.321.zip").is_file(),
-                         "historical archive AET_V0.321.zip not included in public edition")
     def test_expired_preflight_clock(self):
         from modules.preflight import preflight
         root = Path(__file__).resolve().parents[1]
-        from zipfile import ZipFile
-        with ZipFile(root / "历史版本/AET_V0.321.zip") as archive:
-            doc = json.loads(archive.read(root.name + "/Taskbook-Templates/examples/t1-general.json"))
+        from tests.archive_fixture import legacy_zip
+        with legacy_zip("Taskbook-Templates/examples/t1-general.json") as (archive, prefix):
+            doc = json.loads(archive.read(prefix + "Taskbook-Templates/examples/t1-general.json"))
         doc["authorization"] = {"status":"APPROVED", "expires_at":1}
         self.assertEqual(preflight(doc,root=root)["tasks"]["T1-01"]["authorization"]["status"],"BLOCKED")
         doc.pop("authorization")

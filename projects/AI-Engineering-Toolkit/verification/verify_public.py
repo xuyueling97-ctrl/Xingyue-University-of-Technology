@@ -1,4 +1,4 @@
-"""Public-edition verification for AET V0.41. Read-only; writes nothing."""
+"""Public-edition verification for AET V0.43. Read-only; writes nothing."""
 import json, os, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +10,10 @@ for name in ["preflight","call_guard","budget","lifecycle","environment","audit"
         __import__(f"modules.{name}")
     except Exception as e:
         issues.append(f"import modules.{name}: {e!r}")
+try:
+    import verification.checkpoint_hash
+except Exception as e:
+    issues.append(f"import verification.checkpoint_hash: {e!r}")
 # registry verify via API
 try:
     from registry.query import load_index, validate
@@ -28,7 +32,7 @@ for s in slugs:
     if not p.is_file(): issues.append(f"missing skill {s}"); continue
     t = p.read_text("utf-8")
     fm = t.split("---",2)[1] if t.startswith("---") else ""
-    for key in ["name: "+s, "version: 0.4.0", "status: draft"]:
+    for key in ["name: "+s, "version: 0.4.1", "status: released"]:
         if key not in fm: issues.append(f"{s} frontmatter missing {key}")
     for sec in ["## 适用范围","## 触发条件","## 执行流程","## 安全边界","## 验收标准","## 参考资料"]:
         if sec not in t: issues.append(f"{s} missing section {sec}")

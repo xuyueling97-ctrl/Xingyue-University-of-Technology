@@ -1,3 +1,12 @@
+# 0.4.3 EFFECTIVE · V0.43 · 2026-12-23（CONDITIONAL PASS）
+
+> 正式生效：AET 0.4.3、工程任务书体系 V2.1（兼容增量，依赖 V2.0）、Skills 集合 V0.4.1；机器 Schema 兼容继承未修改；前版 V0.42 已归档，历史基线 0.3.2。
+> - 版本与入口一致性（RC-03）：机器版本、验收规范 L0-6、L2-14 与静态校验口径统一；L0 13/13、L1 145 项（skip 1）、L2 23/23 实测通过。
+> - 最小安全补正（FRV-05/06）：`verification/checkpoint_hash.py` 移除 os.replace 覆盖回退，原始根路径逐组件拒绝链接与 Windows 重解析点；ST-01—16 15 PASS + 1 ENV_LIMITED，哨兵无越界；无 OS 沙箱与 TOCTOU 限制保留。
+> - 任务书 V2.1 与 T1 简版入口、Skills 0.4.1 同步于 `projects/Engineering-Task-Templates`；验收等级 CONDITIONAL PASS，全部既有能力/证据限制与历史义务继承，不解除生产 NOT_AUTHORIZED。
+
+---
+
 # 0.4.2 EFFECTIVE · V0.42 · 2026-12-22（公开版）
 
 - 增量同步 V0.42 正式版核心修订：DEF-01 修复（M07 approval_text/HMAC 绑定 + strict 模式，向后兼容）；新增 M08 injection_guard（不可信内容标记 + 启发式注入检测）、M09 enforced_entry（单一受控执行入口，S2+ 非 OS 沙箱）；environment.exact_path 兼容 Python 3.13。

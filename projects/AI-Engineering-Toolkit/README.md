@@ -1,12 +1,12 @@
-# AET V0.42 · 0.4.2 · EFFECTIVE（公开版）
+# AET V0.43 · 0.4.3 · EFFECTIVE（公开版）
 
-> V0.42 公开版新增 M08 injection_guard、M09 enforced_entry（S2+，非 OS 沙箱）、M07 审批文本/HMAC 绑定；详见 [STATE.md](STATE.md) 与 [CHANGELOG.md](CHANGELOG.md)。许可：PolyForm Noncommercial 1.0.0（个人允许，商业另授权），历史授权不追溯撤销。保留全部已知限制，非正式安全认证或生产授权。
+> V0.43 正式生效（CONDITIONAL PASS，2026-12-23）：AET 0.4.3、工程任务书体系 V2.1（兼容增量，依赖 V2.0，见 [V2.1 规范](../Engineering-Task-Templates/Taskbook-Standard/AI%20Agent%20工程任务书编写规范%20V2.1.md) 与 [T1 简版入口](../Engineering-Task-Templates/Taskbook-Templates/00-t1-light.md)）、Skills 集合 V0.4.1；`verification/checkpoint_hash.py` 已落实 FRV-05/06 最小安全补正。许可：PolyForm Noncommercial 1.0.0（个人允许，商业另授权），历史 MIT/CC BY 4.0 不追溯撤销。保留全部能力与证据限制，非正式安全认证或生产授权。详见 [STATE.md](STATE.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
 # AET V0.41 · 0.4.1 · EFFECTIVE
 
-> （注：`历史版本/` 目录已统一归入 `99_归档中心/AI-Engineering-Toolkit/`；AET 内冻结 JSON 中的旧相对路径不改写，按映射解释）
+> （注：`历史版本/` 目录已统一归入 `校内历史归档/AI-Engineering-Toolkit/`；AET 内冻结 JSON 中的旧相对路径不改写，按映射解释）
 
 | 登记项 | 裁决 |
 |---|---|
