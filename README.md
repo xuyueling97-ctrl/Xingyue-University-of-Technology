@@ -46,18 +46,20 @@ python -B -m unittest discover -s tests -v
 python -B verification/l2_real_entry.py
 ```
 
-最近一次公开版施工验证记录（Windows，Python 3.13.14）：
+AET V0.43 公开发行版验证记录（Windows，Python 3.13.12；公开载荷含独立合成夹具补正）：
 
 | 验证项目 | 结果 |
 |---|---|
 | L0 静态一致性检查 | 13/13 通过 |
-| L1 单元测试 | 127 项通过，3 项跳过 |
-| L2 真实入口验证 | 22/22 通过 |
-| 能力索引一致性 | 23 项，0 项失败 |
+| L1 单元测试 | 145 项运行，OK（skipped=1） |
+| L2 真实入口验证 | 23/23 通过 |
+| 能力索引与公开入口自检 | 25 项能力，0 项失败；`verify_public.py` ok=true |
 
 以上结果仅适用于对应验证范围及环境，不代表全部技术能力已经实现或通过生产环境验证。
 
-AET 当前独立验收结论为 CONDITIONAL PASS（有条件通过）。七项 Skills 已开放受控试用，真实客户端运行尚未验证，生产使用尚未授权。
+AET V0.43（0.4.3）与工程任务书体系 V2.1、七项 Skills 0.4.1 现已正式公开发行；独立验收结论仍为 CONDITIONAL PASS（有条件通过），执行方不自称独立验收通过。Skills 原生加载及真实客户端运行仍 UNVERIFIED，生产使用仍 NOT_AUTHORIZED。
+
+入门与入口：[快速开始](projects/AI-Engineering-Toolkit/examples/quickstart.md) · [安装与示例](projects/AI-Engineering-Toolkit/examples/README.md) · [任务书独立入口（T1 简版）](projects/Engineering-Task-Templates/Taskbook-Templates/00-t1-light.md) · [Skills 使用说明](projects/AI-Engineering-Toolkit/skills/README.md) · [实验成果展示（非稳定版预览）](experiments/XUT-EXP-SKILL-001-PREVIEW/README.md) · [许可与权利](RIGHTS.md)
 
 详细能力边界及已知限制请参阅 [AET 项目说明](projects/AI-Engineering-Toolkit/README.md)。
 
@@ -133,9 +135,9 @@ AET 当前独立验收结论为 CONDITIONAL PASS（有条件通过）。七项 S
 
 [中文指南](projects/AI-Engineering-Toolkit/README.md) · [English](projects/AI-Engineering-Toolkit/README_EN.md) · [七项流程索引](projects/AI-Engineering-Toolkit/skills/skill-index.json) · [能力索引](projects/AI-Engineering-Toolkit/registry/capabilities.md)
 
-含 9 个标准库 Python 模块（M01—M09；V0.42 新增 M08 `injection_guard` 启发式注入检测、M09 `enforced_entry` 单一受控执行入口，并为 M07 增加审批文本/HMAC 绑定与严格模式）、七项工程 Skills（集合 V0.4，内部 0.4.0，`status: released`，试用授权 `AUTHORIZED_FOR_TRIAL`，2026-12-22 起正式开放试用）、九份工程与交付模板、能力索引（25 条目）及公开验证脚本。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
+含 9 个标准库 Python 模块（M01—M09；M08 `injection_guard` 启发式注入检测、M09 `enforced_entry` 单一受控执行入口、M07 审批文本/HMAC 绑定与严格模式）、七项工程 Skills（集合 V0.4.1，内部 0.4.1，`status: released`，文档 RELEASED / 试用授权 `AUTHORIZED_FOR_TRIAL`）、九份工程与交付模板、能力索引（25 条目）及公开验证脚本（含 `verification/checkpoint_hash.py` 安全补正版）。任务书规范与模板统一维护于相邻的 Engineering-Task-Templates。
 
-**重要限制（请勿写成已验证）**：AET V0.43（0.4.3）EFFECTIVE（CONDITIONAL PASS）（J-AET-V042-CLOSE-01，前序 CONDITIONAL PASS）。FT14 **BLOCKED**；**M09 非 OS 级强制隔离（S2+，非沙箱）**；**M08 为启发式检测，不保证覆盖全部不可信输入**；M07 兼容模式保留继承限制、严格模式依赖可信宿主；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**；自动版本恢复能力存在已知缺陷。Skills 已开放受控试用（文档 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL），但真实客户端加载及运行 **UNVERIFIED**，生产使用 **NOT_AUTHORIZED**；跨模型适用性 **UNKNOWN**；公开版 L2 继承 1 项失败、verify_public.py 含 8 项继承的过期检查断言，均如实保留；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用或全面安全认证。
+**重要限制（请勿写成已验证）**：AET V0.43（0.4.3）EFFECTIVE（CONDITIONAL PASS，2026-12-23；前版 V0.42 已归档，任务书体系 V2.1、Skills 0.4.1）。FT14 **BLOCKED**；**M09 非 OS 级强制隔离（S2+，非沙箱）**；**M08 为启发式检测，不保证覆盖全部不可信输入**；M07 兼容模式保留继承限制、严格模式依赖可信宿主；candidate-run 仅限隔离测试、禁止生产写入；宿主强制隔离、真实并发竞争、在途强制停止、生产恢复 **UNVERIFIED**；自动版本恢复能力存在已知缺陷。Skills 已正式公开发行（文档 RELEASED，试用授权 AUTHORIZED_FOR_TRIAL），但原生加载、自动触发与真实客户端运行 **UNVERIFIED**，工程效能提升 **尚未验证**，生产使用 **NOT_AUTHORIZED**；跨模型适用性 **UNKNOWN**；公开版 L0/L1/L2 与 `verify_public.py` 均退出码 0；CRV-01/02 独立合成夹具补正见 [公开夹具说明](projects/AI-Engineering-Toolkit/tests/PUBLIC_FIXTURE_NOTE.md)，历史失败原始记录保留在校内证据中；历史 17+24+32 项及 10 项审阅意见/29 项正向记录、80 处【待实现】、87 处【待验证】均保留。本版代码为 source-available（非严格开源），不得宣称生产可用或全面安全认证。
 
 ## 独立研究 · Independent research
 

@@ -9,7 +9,7 @@
 | 示例 | 演示内容 |
 |---|---|
 | [verify-skeleton.md](verify-skeleton.md) | 如何运行 L0 骨架自检与自检工具的测试；示例输出；SUMMARY 与退出码解读 |
-| [quickstart.md](quickstart.md) | V0.43 候选：新用户 10 分钟最小可运行示例（能力查询、L0 自检、任务书预检、交接哈希登记）；真实命令与退出码 |
+| [quickstart.md](quickstart.md) | V0.43 正式公开发行版：新用户 10 分钟最小可运行示例（能力查询、L0 自检、任务书预检、交接哈希登记）；真实命令与退出码 |
 
 ## 示例编写规范
 

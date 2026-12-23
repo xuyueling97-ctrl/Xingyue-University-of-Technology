@@ -38,15 +38,18 @@
 
 星月理工大学内部工程基础设施：为 AI 辅助科研、软件开发、工程执行、任务书编制、独立验收与资产管理提供可实际运行的小型工具、规范与参考资产。
 
-- **当前版本** 0.4.1 · EFFECTIVE（星月理工大学现行工程工具基线）
+- **当前版本** 0.4.3 · EFFECTIVE（CONDITIONAL PASS，星月理工大学现行工程工具基线；任务书体系 V2.1、Skills 集合 V0.4.1）
 - **正式位置**：`[校内路径]`（长期稳定目录名，版本由 `STATE.md` 与 `CHANGELOG.md` 管理）
-- **生效依据**：J-CLOSE-01—06（2026-12-21）
+- **生效依据**：J-AET-V043-CLOSE-01（2026-12-23）；历史 0.4.1 生效依据 J-CLOSE-01—06（2026-12-21）
 - **状态入口**：见 [STATE.md](STATE.md)；变更见 [CHANGELOG.md](CHANGELOG.md)
 - **运行环境**：Python 3.10+，仅标准库（本机实测 3.11.9）；不联网、不新增付费
 
-> 2026-12-21 校长批准限定生效，总体验收 CONDITIONAL PASS。见[行政裁决与保留限制](STATE.md)。七项 Skills 文档集合 V0.4 有限生效（内部 0.4.0，文档 EFFECTIVE）；2026-12-22 起文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（正式开放试用，J-AET-SKILL-TRIAL-01）；运行验证 UNVERIFIED，生产运行 NOT_AUTHORIZED。
+> 2026-12-23 校长批准 AET 0.4.3 / 任务书 V2.1 / Skills 0.4.1 正式公开发行，总体验收 CONDITIONAL PASS（非独立验收通过声明）。见[行政裁决与保留限制](STATE.md)。七项 Skills 集合 V0.4.1、文档 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL；原生加载与真实客户端运行 UNVERIFIED，生产运行 NOT_AUTHORIZED。
 
-## 快速使用
+## 安装与快速使用
+
+无需安装第三方依赖；Python 3.10+ 即可。首次使用请先阅读 [10 分钟最小可运行示例](examples/quickstart.md) 与 [示例索引](examples/README.md)；任务书独立入口见 [T1 简版](../Engineering-Task-Templates/Taskbook-Templates/00-t1-light.md)，Skills 使用说明见 [skills/README.md](skills/README.md)，许可见 [LICENSE](LICENSE) 与 [仓库权利说明](../../RIGHTS.md)。
+
 
 ```bash
 # 1. 查工具与能力（先看这里）

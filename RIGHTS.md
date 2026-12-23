@@ -10,10 +10,12 @@
 | --- | --- |
 | 五份公共规范（`norms/`，2026-12-21 版） | **CC BY-NC 4.0**：署名、注明修改、非商业使用；商业使用另行授权。公开版已清除内部信息 |
 | 科研体系 V0.4（`research/`）总体说明与十六项大纲 | [CC BY-NC 4.0](research/outlines/RIGHTS.md)：按标准条款非商业分享与改编；商业使用另行授权 |
-| 工程任务书规范与模板 V2.0（`projects/Engineering-Task-Templates/`） | **CC BY-NC 4.0**（新版本）；历史 1.0 版本既有 CC BY 4.0 继续有效，不追溯撤销 |
-| AI Engineering Toolkit V0.41 有限公开版（`projects/AI-Engineering-Toolkit/`） | 可执行代码与 Skills：**PolyForm Noncommercial 1.0.0**（个人非商业使用免费，商业使用另行授权；source-available，非 OSI 开源）；文档与模板：**CC BY-NC 4.0**。历史 V0.2.3 快照既有 MIT / CC BY 4.0 继续有效，仅覆盖原版本 |
+| 工程任务书规范与模板 V2.1（`projects/Engineering-Task-Templates/`） | **CC BY-NC 4.0**（新版本）；历史 1.0 版本既有 CC BY 4.0 继续有效，不追溯撤销 |
+| AI Engineering Toolkit V0.43 公开发行版（`projects/AI-Engineering-Toolkit/`） | 可执行代码与 Skills：**PolyForm Noncommercial 1.0.0**（个人非商业使用免费，商业使用另行授权；source-available，非 OSI 开源）；文档与模板：**CC BY-NC 4.0**。历史 V0.2.3 快照既有 MIT / CC BY 4.0 继续有效，仅覆盖原版本 |
 | AI Prompt Manager 0.1.0（`projects/AI-Prompt-Manager/`） | **MIT**（历史既有许可，继续有效）；第三方依赖按 [THIRD_PARTY.md](projects/AI-Prompt-Manager/THIRD_PARTY.md) |
 | 四鱼同考 · 提示词对比 001（`experiments/Prompt-Comparison-001/`） | [专项展示许可](experiments/Prompt-Comparison-001/RIGHTS.md)；不另授开放许可，模型输出与第三方内容不重授 |
+| 五模型跨模型工程实践实验展示（`experiments/XUT-EXP-SKILL-001-PREVIEW/`） | [专项展示许可](experiments/XUT-EXP-SKILL-001-PREVIEW/RIGHTS.md)；仅审查后文档与报告，非稳定版、非生产用途，不发布完整可执行候选包 |
+| 五模型跨模型工程实践实验展示（`experiments/XUT-EXP-SKILL-001-PREVIEW/`） | [专项展示许可](experiments/XUT-EXP-SKILL-001-PREVIEW/RIGHTS.md)；仅审查后文档与报告，非稳定版、非生产用途，不发布完整可执行候选包 |
 | 招生简章 V1.0 正文（`admissions/2027/`） | 虚构企划展示文件；未授予转载、改编或商业使用许可 |
 | 招生简章 B2 原始生成提示词 | [独立专项使用许可](admissions/2027/prompts/RIGHTS.md)；仅限经核实对应 B2 底稿的原始提示词，不覆盖其他提示词 |
 | 校徽 V1.1、校长许月绫头像 V1.0、副校长许星铃头像 V1.0、双角色校园宣传海报 V1.0 | [官方视觉资产展示许可](assets/RIGHTS.md)：仅浏览官方展示内容及分享官方页面链接；不授权转载、修改、商业使用、AI 训练、身份冒用或其他用途 |

@@ -1,4 +1,4 @@
-# 最小可运行示例（V0.43 候选）
+# 最小可运行示例（AET V0.43 正式公开发行版）
 
 > 前置条件：Python 3.10+（仅标准库），在本目录根执行；不需要安装依赖、联网或注册。
 > 本示例展示真实命令与退出码语义；候选版本的 L0/L1/L2 实测结果见本候选随附 `logs/` 与 `evidence/`（公开入口不依赖不可访问的校内日志路径）。
@@ -20,7 +20,7 @@ python -B verification/check_toolkit.py
 echo $?    # Bash；PowerShell 用 Write-Output $LASTEXITCODE
 ```
 
-V0.43 候选实测：`SUMMARY: PASS=13 FAIL=0 WARN=0`，退出码 0。L0 只表示骨架与版本陈述静态一致，**不等于验收通过**（P1、P7）。
+V0.43 公开发行版实测：`SUMMARY: PASS=13 FAIL=0 WARN=0`，L1 `Ran 145 tests, OK (skipped=1)`，L2 `SUMMARY: PASS=23 FAIL=0 TOTAL=23`，退出码均为 0。L0 只表示骨架与版本陈述静态一致，**不等于验收通过**（P1、P7）。
 
 ## 3. 运行任务书预检（预期阻断）
 

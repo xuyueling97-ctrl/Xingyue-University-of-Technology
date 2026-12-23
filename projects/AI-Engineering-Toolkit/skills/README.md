@@ -1,4 +1,4 @@
-# skills/ — 工程 Skills（集合 V0.4.1 候选 · 文档状态 RELEASED（V0.4.0 生效基线） · 试用授权 AUTHORIZED_FOR_TRIAL · 运行验证 UNVERIFIED）
+# skills/ — 工程 Skills（集合 V0.4.1 · 文档状态 RELEASED · 试用授权 AUTHORIZED_FOR_TRIAL · 原生加载与运行验证 UNVERIFIED）
 
 ## 用途
 
@@ -14,7 +14,7 @@
 
 ## 当前内容
 
-七项 Skill 在候选副本中为 `version: 0.4.1`（现行 V0.42 仍为 `0.4.0`）、`status: released`、`trial_authorization: AUTHORIZED_FOR_TRIAL`，已按 XUT-AET-SKILL-01 与 XUT-AET-SKILL-01-CLOSE-01 完成 V0.4 更新及 T01—T06 有限补正；2026-12-22 经 J-AET-SKILL-TRIAL-01 由草案阶段转入正式开放试用。每项保留六节正文、V0.4 执行契约与工具索引及变更记录；正文中历史继承的 `【待实现】`／`【待验证】` 标记原样保留，不表示已实现或已通过真实运行验证。
+七项 Skill 现已正式公开发行，`version: 0.4.1`、`status: released`、`trial_authorization: AUTHORIZED_FOR_TRIAL`，已按 XUT-AET-SKILL-01 与 XUT-AET-SKILL-01-CLOSE-01 完成 V0.4 更新及 T01—T06 有限补正；2026-12-22 经 J-AET-SKILL-TRIAL-01 由草案阶段转入正式开放试用。每项保留六节正文、V0.4 执行契约与工具索引及变更记录；正文中历史继承的 `【待实现】`／`【待验证】` 标记原样保留，不表示已实现或已通过真实运行验证。
 
 | slug | 名称 | 关联索引 | 版本 | 文档/运行状态 |
 |---|---|---|---|---|
@@ -30,14 +30,14 @@
 
 | 维度 | 登记值 |
 |---|---|
-| Skill 集合版本 | **V0.4** |
-| Skill 内部版本 | **0.4.0**（现行生效）→ **0.4.1**（V0.43 授权建设候选，未生效） |
+| Skill 集合版本 | **V0.4.1** |
+| Skill 内部版本 | **0.4.1**（V0.43 正式公开发行；历史 0.4.0 保留于 Git 历史） |
 | 文档状态 | **RELEASED**（2026-12-22，J-AET-SKILL-TRIAL-01；取代原草案阶段） |
 | 试用授权 | **AUTHORIZED_FOR_TRIAL**（允许在日常工程任务中按需加载与受控试用） |
 | 文档集合效力 | **EFFECTIVE**（2026-12-21 有限生效；历史状态保留） |
 | 独立验收 | **CONDITIONAL PASS** |
 | 行政裁决 | **APPROVED**（J-SKILL-RV-01—06；试用调整依据 J-AET-SKILL-TRIAL-01） |
-| 真实客户端加载与运行 | **UNVERIFIED**（保留实际验证状态，未因试用调整而改变） |
+| 原生加载、自动触发与真实客户端运行 | **UNVERIFIED**（保留实际验证状态，未因公开发行而改变；工程效能提升尚未验证） |
 | 生产使用 | **NOT_AUTHORIZED**（保持原有授权限制，不得宣称已验证） |
 
 文档状态 RELEASED / 试用授权 AUTHORIZED_FOR_TRIAL 不等于真实客户端加载或运行能力通过验收，也不代表全部功能已实现或生产环境使用获得授权。历史验收保留（10 项独立审阅意见、29 项正向记录、施工方 N2-01—04、N1-01、U-01—07）；独立验收 `CONDITIONAL PASS` 已承接原 `PENDING`，不删除原历史记录。
