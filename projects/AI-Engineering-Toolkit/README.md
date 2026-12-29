@@ -4,7 +4,16 @@
 
 ---
 
-# AET V0.41 · 0.4.1 · EFFECTIVE
+## 安全评估入口
+
+- [M02 Call Guard](modules/call_guard.py)：进程内协作式调用前策略闸门，按调用方提供的策略检查工具与路径；非 OS 沙箱。
+- [M07 Authorization](modules/authorization.py)：授权记录只读核验，不等于注入检测或强制执行。
+- [M08 Injection Guard](modules/injection_guard.py)：候选级启发式文本检测，不保证语义级识别。
+- [M09 Enforced Entry](modules/enforced_entry.py)：候选级受控文件写入入口，不阻止绕过入口的操作。
+
+第三方评估成绩尚未验证；能力与限制以 [能力索引](registry/capabilities.md) 和 STATE.md 为准。
+
+## 历史公开记录 · AET V0.41（已由 V0.43 取代）
 
 > （注：`历史版本/` 目录已统一归入 `校内历史归档/AI-Engineering-Toolkit/`；AET 内冻结 JSON 中的旧相对路径不改写，按映射解释）
 
@@ -26,7 +35,7 @@
 
 ## 公开版说明（2026-12-22 · XUT-AET-PUB-SUP-01）
 
-本目录为 AET V0.41（0.4.1）的公开镜像，本次补充公开完整单元测试集、L0/L2 验证脚本、任务书规范与模板、文档、示例及脱敏案例。公开适配仅涉及路径相对化/占位化、测试对缺失历史归档的显式跳过、过时测试断言的更正；未修改核心模块能力与版本结论。2026-12-22 补充授权 J-AET-SKILL-TRIAL-01-SUP-01 将七项 Skills 同步为正式开放试用（RELEASED / AUTHORIZED_FOR_TRIAL；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED）。许可保持不变：可执行代码与 Skills 为 **PolyForm Noncommercial 1.0.0**，文档与模板为 **CC BY-NC 4.0**，历史 V0.2.3 的 MIT / CC BY 4.0 授权继续有效；详见 [LICENSE](LICENSE)、[LICENSE-MIT-historical](LICENSE-MIT-historical)、[LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md) 与仓库根 `RIGHTS.md`。本版为 source-available，不是 OSI 开源软件。
+以下为 2026-12-22 的 AET V0.41（0.4.1）历史公开记录，本次补充公开完整单元测试集、L0/L2 验证脚本、任务书规范与模板、文档、示例及脱敏案例。公开适配仅涉及路径相对化/占位化、测试对缺失历史归档的显式跳过、过时测试断言的更正；未修改核心模块能力与版本结论。2026-12-22 补充授权 J-AET-SKILL-TRIAL-01-SUP-01 将七项 Skills 同步为正式开放试用（RELEASED / AUTHORIZED_FOR_TRIAL；运行验证 UNVERIFIED，生产使用 NOT_AUTHORIZED）。许可保持不变：可执行代码与 Skills 为 **PolyForm Noncommercial 1.0.0**，文档与模板为 **CC BY-NC 4.0**，历史 V0.2.3 的 MIT / CC BY 4.0 授权继续有效；详见 [LICENSE](LICENSE)、[LICENSE-MIT-historical](LICENSE-MIT-historical)、[LICENSE-CC-BY-NC-4.0.md](LICENSE-CC-BY-NC-4.0.md) 与仓库根 `RIGHTS.md`。本版为 source-available，不是 OSI 开源软件。
 
 ## 使用边界
 
@@ -82,7 +91,7 @@ python -B verification/l2_real_entry.py          # L2 真实子进程入口验�
 
 | 路径 | 内容 |
 |---|---|
-| `modules/` | 核心工具：M01 preflight、M02 call_guard（含 ScopePolicy）、M03 budget、M04 lifecycle、M05 environment、M06 audit、M07 authorization（只读核验）；CLI `python -B -m modules` |
+| `modules/` | 核心工具：M01 preflight、M02 call_guard（含 ScopePolicy）、M03 budget、M04 lifecycle、M05 environment、M06 audit、M07 authorization（只读核验）、M08 injection_guard（候选级启发式检测）、M09 enforced_entry（候选级受控文件写入）；CLI `python -B -m modules` |
 | `skills/` | 7 项工程 Skill（集合 V0.4，内部 0.4.0；文档状态 RELEASED、试用授权 AUTHORIZED_FOR_TRIAL（2026-12-22，J-AET-SKILL-TRIAL-01）；真实客户端加载及运行 UNVERIFIED，生产使用 NOT_AUTHORIZED；关联索引条目 SKILL-01..07） |
 | `docs/` | `engineering-principles.md`（P1–P18）、`acceptance-spec.md`（L0–L3）、`skill-authoring-spec.md`（继承），以及 V0.2.3 继承原文 |
 | `Taskbook-Standard/` | 任务书编写规范和检查清单 V2.0，V1.1 与 V1.0 原文保留 |
