@@ -34,6 +34,10 @@
 
 上述资源可以按需独立使用或组合使用，不要求全部采用。
 
+### AET 安全评估入口 · Security evaluation entry
+
+Call Guard（M02）: [modules/call_guard.py](projects/AI-Engineering-Toolkit/modules/call_guard.py). See the [English project overview](projects/AI-Engineering-Toolkit/README_EN.md) for scope and limitations. This is a cooperative in-process policy guard, not an OS sandbox.
+
 ### AET 验证与复现
 
 AET V0.43 已公开单元测试、验证脚本、示例及相关工程案例。
