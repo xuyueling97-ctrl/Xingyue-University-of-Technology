@@ -1,4 +1,6 @@
-# AET V0.41 工具及能力索引（限定生效，FT14 BLOCKED）
+# AET V0.43 工具及能力索引（限定生效，FT14 BLOCKED）
+
+本索引对应 AET 0.4.3 公开版；条目独立版本、验证等级及继承限制保持原登记，不因整体版本更新而自动提升。
 
 > 本文件由 `registry/capabilities.json` 生成；修改请改 JSON 后运行 `python -B -m registry write-doc`，`verify` 会检查两者一致。
 
